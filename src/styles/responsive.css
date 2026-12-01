@@ -36,6 +36,11 @@
   .event-row h3 { font-size: 21px; }
   .project-grid { gap: 26px; }
   .project-col { gap: 50px; }
+  /* Cuatro casos: 2 × 2 escalonado en tableta */
+  .project-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 26px; }
+  .cols-4 .project-col { display: contents; }
+  .cols-4 .project { order: var(--order); }
+  .cols-4 .project-shift { margin-top: 80px; }
   .project h3 { font-size: 19px; }
   .footer-tagline { font-size: 35px; }
 }
@@ -148,7 +153,8 @@
   .node-label { padding: 6px 10px; }
   .directory-node:last-child { grid-column: 1/-1; justify-self: center; width: 180px; }
   .projects { padding-block: 50px 35px; }
-  .project-grid { grid-template-columns: 1fr; gap: 40px; padding-top: 0; }
+  .project-grid, .project-grid.cols-4 { grid-template-columns: 1fr; gap: 40px; padding-top: 0; }
+  .cols-4 .project-shift { margin-top: 0; }
   .project-col { display: contents; }
   .project { order: var(--order); }
   .project-number { font-size: 88px; margin-bottom: -20px; }

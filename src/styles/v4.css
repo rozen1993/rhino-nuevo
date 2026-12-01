@@ -298,6 +298,30 @@ html.js .v4-panel:not(.on) .v4-panel-go { opacity: 0; }
 .v4-list.v4-armed li { opacity: 0; translate: 0 18px; }
 .v4-list p { margin: 0; font: 500 19px/1.45 var(--display); letter-spacing: -.2px; }
 .v4-list strong { font-weight: 600; }
+/* Catering (P07) · «La mesa puesta» (laboratorio 2026-11-29, variante B): un puesto de mesa visto desde arriba que se dibuja
+   y los cuatro puntos alrededor, unidos con una línea. El texto se lee siempre; solo se animan el dibujo, las líneas y la barrita. */
+.v4-mesa-top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: 60px; }
+.v4-mesa-top p { font-size: 17px; line-height: 1.7; margin: 0; max-width: 46ch; color: var(--soft); }
+.v4-mesa-grid { display: grid; grid-template-columns: 1fr minmax(240px, 330px) 1fr; gap: 0 56px; align-items: center; }
+.v4-mesa-col { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: 64px; }
+.v4-mesa-item { position: relative; display: grid; gap: 10px; align-content: start; }
+.v4-mesa-l .v4-mesa-item { text-align: right; justify-items: end; }
+.v4-main .v4-mesa-k { margin: 0; font: 600 23px/1.15 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.v4-mesa-bar { width: 44px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fe802d, #fe0840, #ac0bd9); transition: width .45s ease calc(1.8s + var(--i) * .2s); }
+.v4-mesa-item p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 30ch; }
+.v4-mesa-item::after { content: ''; position: absolute; top: 13px; width: 40px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fe802d, #fe0840, #ac0bd9); opacity: .55;
+  transition: transform .5s cubic-bezier(.5, 0, .2, 1) calc(1.6s + var(--i) * .2s); }
+.v4-mesa-l .v4-mesa-item::after { right: -52px; transform-origin: right; }
+.v4-mesa-r .v4-mesa-item::after { left: -52px; transform-origin: left; }
+.v4-mesa-table svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v4-mesa-mat { fill: #fff; stroke: #e3d9ea; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: opacity .6s ease, transform .6s ease; }
+.v4-mesa-d { fill: none; stroke: url(#v4-mesa-g); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1;
+  transition: stroke-dashoffset .9s cubic-bezier(.5, 0, .2, 1) calc(.25s + var(--s) * .22s); }
+.v4-mesa-d.thin { stroke-width: 1.6; opacity: .55; }
+.v4-mesa-grid.v4-armed .v4-mesa-mat { opacity: 0; transform: scale(.96); }
+.v4-mesa-grid.v4-armed .v4-mesa-d { stroke-dashoffset: 1; }
+.v4-mesa-grid.v4-armed .v4-mesa-item::after { transform: scaleX(0); }
+.v4-mesa-grid.v4-armed .v4-mesa-bar { width: 24px; }
 .v4-tick { margin-top: 2px; }
 /* T9 · texto con nota «A tener en cuenta» */
 .v4-aside-grid { display: grid; grid-template-columns: 1.25fr .85fr; gap: 80px; align-items: center; }
@@ -348,12 +372,20 @@ html:not(.js) .v4-keys-list .v4-step-node { border-color: var(--c); } html:not(.
 @media (prefers-reduced-motion: reduce) {
   .v4-belt-track { animation: none; } .v4-belt-pause { display: none; }
   .v4-state em, .v4-list li { transition: none; }
+  .v4-mesa-grid *, .v4-mesa-grid *::after { transition: none !important; }
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 880px) {
   .v4-check-grid, .v4-aside-grid { grid-template-columns: 1fr; gap: 40px; }
   .v4-list { grid-template-columns: 1fr; }
+  .v4-mesa-top { grid-template-columns: 1fr; gap: 22px; margin-bottom: 34px; }
+  .v4-mesa-grid { grid-template-columns: 1fr; gap: 26px; }
+  .v4-mesa-table { order: -1; width: min(230px, 80%); justify-self: center; }
+  .v4-mesa-col { gap: 26px; }
+  .v4-mesa-l .v4-mesa-item { text-align: left; justify-items: start; }
+  .v4-mesa-item::after { display: none; }
+  .v4-main .v4-mesa-k { font-size: 20px; } .v4-mesa-item p { font-size: 15px; max-width: none; }
   .v4-rest { margin-left: 0; }
   .v4-band-card { margin: -60px 16px 0; width: auto; }
   .v4-keys-list, .v4-keys-list.n2 { grid-template-columns: 1fr; gap: 44px; text-align: left; }

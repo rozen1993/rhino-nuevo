@@ -27,7 +27,8 @@ type Level = 'main' | 'servicios' | 'portafolio';
   const slot = document.querySelector('#site-menu [data-season-slot]');
   const tpl = document.querySelector<HTMLTemplateElement>('#site-menu template[data-season-item]');
   const item = tpl?.content.firstElementChild;
-  if (slot && item) slot.replaceWith(item.cloneNode(true));
+  // Sin hueco de Pantallas LED (no se publica, opción A), el Show entra al final de su grupo.
+  if (item) { if (slot) slot.replaceWith(item.cloneNode(true)); else tpl?.before(item.cloneNode(true)); }
 })();
 type Placed = HTMLElement & { _a?: number; _rx?: number; _ry?: number };
 const levels = {

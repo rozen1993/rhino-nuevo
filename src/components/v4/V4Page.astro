@@ -1,9 +1,11 @@
 ---
+import { dims, srcsetOf } from '../../lib/dims.mjs';
 // Página interior con el diseño v4 aprobado el 22-11-2026 (visuales-claude/paginas-completasv4).
 // El orden y el tipo de cada sección salen de src/data/maquetas-v4.json; el texto, de la ficha (getPageContent).
 import Breadcrumbs from '../Breadcrumbs.astro';
 import Icon from '../Icon.astro';
 import PageLink from '../PageLink.astro';
+import { isLinkable } from '../../lib/content.mjs';
 import Atmosphere from '../Atmosphere.astro';
 import ParticleField from '../ParticleField.astro';
 import LiveIcon from './LiveIcon.astro';
@@ -20,6 +22,9 @@ const { intro, cta, sections, closing, extra } = content;
 const waText = extra.whatsapp ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
 const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 const mail = 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURIComponent(`Consulta: ${page.h1}`);
+// Destino del botón principal: WhatsApp salvo que la maqueta indique otro (Contacto lleva al formulario de la misma página).
+const ctaHref = layout.ctaHref ?? wa;
+const ctaExt = ctaHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const [lead, ...restParts] = intro.split('. ');
 const rest = restParts.join('. ');
 const collageSize = layout.collage?.largeSize ?? 1024;
@@ -48,9 +53,9 @@ const missing = sections.map((_: any, i: number) => i).filter((i: number) => !us
 if (missing.length) throw new Error(`${page.id}: secciones sin bloque en la maqueta v4: ${missing.join(', ')}`);
 const lastBg = blocks.at(-1)?.bg || 'bg-w';
 const related = layout.related === false ? [] : page.relatedIds.map((id: string) => getPage(id))
-  .filter((p: any) => p.type === 'html' && p.id !== 'P33' && p.id !== page.id && !p.path?.startsWith('/portafolio/'));
-const belt = (layout.belt ?? []).map((id: string) => getPage(id));
-const srcset = (name: string, sizes: number[] = [640, 1280]) => sizes.map(w => `${media(name, w)} ${w}w`).join(', ');
+  .filter((p: any) => p.type === 'html' && p.id !== 'P33' && p.id !== page.id && !p.path?.startsWith('/portafolio/') && isLinkable(p));
+const belt = (layout.belt ?? []).filter((id: string) => isLinkable(id)).map((id: string) => getPage(id));
+const srcset = (name: string, sizes: number[] = [640, 1280]) => srcsetOf(sizes.map(w => media(name, w)));
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 // T2 · frase destacada: la primera frase en grande, con la parte «accent» que se ilumina; el resto debajo.
 function quoteParts(s: any, accent?: string) {
@@ -94,9 +99,9 @@ const STEPS = [
     <linearGradient id="xj-sol" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="60" y2="0"><stop stop-color="#fe802d"/><stop offset=".5" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient>
   </defs></svg>
 
-  <!-- Cabecera: con «hero», escena viva a pantalla completa (diseño «escena», 25-11-2026); si no, introducción como «Producción audiovisual» de la home,
+  {/* Cabecera: con «hero», escena viva a pantalla completa (diseño «escena», 25-11-2026); si no, introducción como «Producción audiovisual» de la home,
        con el collage elegido el 23-11-2026 (visuales-claude/2026-11-22-fotos-collage, N2): grande cuadrada con el momento del evento,
-       pequeña vertical 2:3 con la captura. Fotos ilustrativas creadas con IA; los anchos de «sizes» son los huecos medidos con object-fit: cover. -->
+       pequeña vertical 2:3 con la captura. Fotos ilustrativas creadas con IA; los anchos de «sizes» son los huecos medidos con object-fit: cover. */}
   {hero ? (<>
   <section class="xh" aria-labelledby="page-title">
     <div class="xh-scene" data-escena={JSON.stringify(hero.scene)}>
@@ -110,7 +115,7 @@ const STEPS = [
     <div class="xh-copy">
       <h1 id="page-title">{page.h1}</h1>
       <p>{hero.lead}</p>
-      <a class="action gradient-action" data-magnet href={wa} target="_blank" rel="noopener noreferrer"><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
+      <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
     </div>
     <svg class="xh-hem" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="xh-onda" x1="0" x2="1"><stop offset="0" stop-color="#fe802d"/><stop offset=".45" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient></defs>
@@ -127,20 +132,20 @@ const STEPS = [
       <p class="v4-lead">{lead}{rest ? '.' : ''}</p>
       {rest && <p>{rest}</p>}
       <div class="v4-acts">
-        <a class="action gradient-action" data-magnet href={wa} target="_blank" rel="noopener noreferrer"><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
+        <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
         <a class="inline-action" href={mail}>Escribir por correo <Icon size={18} /></a>
       </div>
     </div>
     <figure class="v4-collage" data-parallax>
-      <img class="v4-big" src={media(layout.collage.image, collageSize)} srcset={`${media(layout.collage.image, 640)} 640w, ${media(layout.collage.image, collageSize)} ${collageSize}w`}
-        sizes="(max-width: 650px) 270px, (max-width: 880px) 66vw, 400px" width={layout.collage.width ?? 1024} height={layout.collage.height ?? 1024} alt={layout.collage.alt} fetchpriority="high" decoding="async" />
-      <img class="v4-small" src={media(layout.collage.second, collageSize)} srcset={`${media(layout.collage.second, 640)} 640w, ${media(layout.collage.second, collageSize)} ${collageSize}w`}
-        sizes="(max-width: 650px) 140px, (max-width: 880px) 37vw, 210px" width={layout.collage.secondWidth ?? 1024} height={layout.collage.secondHeight ?? 1536} alt="" decoding="async" />
+      <img class="v4-big" src={media(layout.collage.image, collageSize)} srcset={srcset(layout.collage.image, [640, collageSize])}
+        sizes="(max-width: 650px) 270px, (max-width: 880px) 66vw, 400px" {...dims(media(layout.collage.image, collageSize))} alt={layout.collage.alt} fetchpriority="high" decoding="async" />
+      <img class="v4-small" src={media(layout.collage.second, collageSize)} srcset={srcset(layout.collage.second, [640, collageSize])}
+        sizes="(max-width: 650px) 140px, (max-width: 880px) 37vw, 210px" {...dims(media(layout.collage.second, collageSize))} alt="" decoding="async" />
     </figure>
   </section>
   )}
 
-  <!-- 11 · Cinta de servicios (P02): se desplaza sola; se detiene con el cursor, el foco o el botón, y con «reducir movimiento» queda quieta. -->
+  {/* 11 · Cinta de servicios (P02): se desplaza sola; se detiene con el cursor, el foco o el botón, y con «reducir movimiento» queda quieta. */}
   {belt.length > 0 && (
     <section class="v4-belt" aria-label="Servicios principales" data-belt>
       <button type="button" class="v4-belt-pause" aria-pressed="false" data-belt-pause>Pausar cinta</button>
@@ -163,7 +168,7 @@ const STEPS = [
               <li><svg class="v4-tick" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#v4-brand)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.check} /></svg><p>{x.t && <strong>{x.t}:</strong>} {x.d}</p></li>); })}</ul>}
             <SeeAlso links={s.links} /></div>
           <figure class:list={['xv', b.live && 'xv-live', b.mode === 'photo' && 'xv-shoot']} data-x-open>
-            <span class="xv-in"><img src={media(b.image, b.sizes.at(-1))} srcset={srcset(b.image, b.sizes)} sizes="(max-width: 880px) 100vw, 540px" width={b.width} height={b.height} alt={b.alt} loading="lazy" decoding="async" /></span>
+            <span class="xv-in"><img src={media(b.image, b.sizes.at(-1))} srcset={srcset(b.image, b.sizes)} sizes="(max-width: 880px) 100vw, 540px" {...dims(media(b.image, b.sizes.at(-1)))} alt={b.alt} loading="lazy" decoding="async" /></span>
             <span class="xv-ui" aria-hidden="true"><span class="xv-c tl"></span><span class="xv-c tr"></span><span class="xv-c bl"></span><span class="xv-c br"></span>{b.live ? <span class="xv-onair"><i></i>EN VIVO</span> : b.mode === 'photo' ? <span class="xv-rec xv-photo">1/160 · F4 · ISO 200</span> : <span class="xv-rec"><i></i>REC</span>}{b.mode === 'photo' ? <span class="xv-tc">[<span data-shots>36</span>]</span> : <span class="xv-tc" data-tc>00:00:00:00</span>}<span class="xv-focus"></span></span>
             <span class="xv-hatch" aria-hidden="true"></span>
           </figure>
@@ -178,7 +183,7 @@ const STEPS = [
           <ul class="xj-list">
             {b.moments.map((m: any, j: number) => (
               <li class="xj-item" data-x-open style={`--sun:${m.sun}; --i:${j}`}>
-                <div class="xj-photo"><img src={media(m.image, m.sizes.at(-1))} srcset={srcset(m.image, m.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={m.alt} loading="lazy" decoding="async" /></div>
+                <div class="xj-photo"><img src={media(m.image, m.sizes.at(-1))} {...dims(media(m.image, m.sizes.at(-1)))} srcset={srcset(m.image, m.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={m.alt} loading="lazy" decoding="async" /></div>
                 <div class="xj-copy">
                   <svg class="xj-dial" viewBox="0 0 64 36" width="64" height="36" aria-hidden="true">
                     <path class="xj-arc" d="M4 32 A28 28 0 0 1 60 32" />
@@ -250,7 +255,7 @@ const STEPS = [
           <ul class="xa-list">
             {b.prints.map((m: any, j: number) => (
               <li class="xa" data-x-open style={`--i:${j}; --tilt:${[-2.4, 1.6, -1.2][j % 3]}deg`}>
-                <figure><span class="xa-photo"><img src={media(m.image, m.sizes.at(-1))} srcset={srcset(m.image, m.sizes)} sizes="(max-width: 880px) 90vw, 360px" alt={m.alt} loading="lazy" decoding="async" /></span>
+                <figure><span class="xa-photo"><img src={media(m.image, m.sizes.at(-1))} {...dims(media(m.image, m.sizes.at(-1)))} srcset={srcset(m.image, m.sizes)} sizes="(max-width: 880px) 90vw, 360px" alt={m.alt} loading="lazy" decoding="async" /></span>
                 <figcaption>{m.label}</figcaption></figure>
               </li>))}
           </ul>
@@ -265,8 +270,8 @@ const STEPS = [
             {b.frames.map((f: any, j: number) => (
               <li class="xs" data-x-open style={`--i:${j}`}>
                 <span class="xs-frame">
-                  <img class="xs-sketch" src={media(f.image, 640)} alt="" loading="lazy" decoding="async" aria-hidden="true" />
-                  <img class="xs-shot" src={media(f.image, f.sizes.at(-1))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={f.alt} loading="lazy" decoding="async" />
+                  <img class="xs-sketch" src={media(f.image, 640)} {...dims(media(f.image, 640))} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+                  <img class="xs-shot" src={media(f.image, f.sizes.at(-1))} {...dims(media(f.image, f.sizes.at(-1)))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={f.alt} loading="lazy" decoding="async" />
                   <span class="xs-tag" aria-hidden="true"><b>Boceto</b><b>Toma</b></span>
                 </span>
               </li>))}
@@ -279,7 +284,7 @@ const STEPS = [
         <div class="wrap xv-split">
           {copy('v4-copy')}
           <figure class="xd" data-x-open>
-            <span class="xd-in"><img src={media(b.image, b.sizes.at(-1))} srcset={srcset(b.image, b.sizes)} sizes="(max-width: 880px) 100vw, 540px" width={b.width} height={b.height} alt={b.alt} loading="lazy" decoding="async" /></span>
+            <span class="xd-in"><img src={media(b.image, b.sizes.at(-1))} srcset={srcset(b.image, b.sizes)} sizes="(max-width: 880px) 100vw, 540px" {...dims(media(b.image, b.sizes.at(-1)))} alt={b.alt} loading="lazy" decoding="async" /></span>
             <span class="xd-ui" aria-hidden="true"><span class="xv-c tl"></span><span class="xv-c tr"></span><span class="xv-c bl"></span><span class="xv-c br"></span><span class="xd-cross"></span><span class="xd-alt"><i></i></span></span>
           </figure>
         </div>
@@ -314,7 +319,7 @@ const STEPS = [
             {b.group.map((g: any, j: number) => (
               <article class:list={['xu', j === 0 ? 'xu-proj' : 'xu-son']} data-x-open>
                 {j === 0
-                  ? <span class="xu-stage" aria-hidden="true"><span class="xu-beam"></span><span class="xu-screen"><img src={media(b.image, 640)} alt="" loading="lazy" decoding="async" /></span></span>
+                  ? <span class="xu-stage" aria-hidden="true"><span class="xu-beam"></span><span class="xu-screen"><img src={media(b.image, 640)} {...dims(media(b.image, 640))} alt="" loading="lazy" decoding="async" /></span></span>
                   : <span class="xu-stage" aria-hidden="true"><span class="xu-eq">{Array.from({ length: 24 }, (_, q) => <i style={`--q:${q}`}></i>)}</span></span>}
                 <Heading text={g.title} />{g.paragraphs.map((p: string) => <p>{p}</p>)}<SeeAlso links={g.links} />
               </article>))}
@@ -343,7 +348,7 @@ const STEPS = [
           <ul class="xw-list">
             {b.views.map((v: any, j: number) => (
               <li class:list={['xw', `xw-${v.kind}`]} data-x-open style={`--i:${j}`}>
-                <span class="xw-frame"><img src={media(v.image, v.sizes.at(-1))} srcset={srcset(v.image, v.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={v.alt} loading="lazy" decoding="async" style={v.focus ? `--fx:${v.focus[0]}%; --fy:${v.focus[1]}%` : ''} />
+                <span class="xw-frame"><img src={media(v.image, v.sizes.at(-1))} {...dims(media(v.image, v.sizes.at(-1)))} srcset={srcset(v.image, v.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={v.alt} loading="lazy" decoding="async" style={v.focus ? `--fx:${v.focus[0]}%; --fy:${v.focus[1]}%` : ''} />
                   <span class="xw-af" aria-hidden="true"></span></span>
                 <h3>{v.label}</h3>
               </li>))}
@@ -440,7 +445,7 @@ const STEPS = [
                 <li><button type="button" class="xm-opt" data-m={q} aria-pressed={q === 0 ? 'true' : 'false'}><b>{x.t || it}</b>{x.t && <span>{cap(x.d)}</span>}</button></li>); })}
             </ul>
             <div class="xm-stage">
-              {b.photos.map((ph: any, q: number) => <img class:list={['xm-ph', q === 0 && 'on']} data-m={q} aria-hidden={q === 0 ? undefined : 'true'} src={media(ph.image, ph.sizes.at(-1))} srcset={srcset(ph.image, ph.sizes)} sizes="(max-width: 880px) 92vw, 460px" alt={ph.alt} loading="lazy" decoding="async" />)}
+              {b.photos.map((ph: any, q: number) => <img class:list={['xm-ph', q === 0 && 'on']} data-m={q} aria-hidden={q === 0 ? undefined : 'true'} src={media(ph.image, ph.sizes.at(-1))} {...dims(media(ph.image, ph.sizes.at(-1)))} srcset={srcset(ph.image, ph.sizes)} sizes="(max-width: 880px) 92vw, 460px" alt={ph.alt} loading="lazy" decoding="async" />)}
               <span class="xm-flash" aria-hidden="true"></span>
             </div>
           </div>
@@ -455,7 +460,7 @@ const STEPS = [
             <ul class="xn-strip">
               {b.frames.map((f: any, q: number) => (
                 <li class="xn-frame" style={`--i:${q}`}>
-                  <figure><img src={media(f.image, f.sizes.at(-1))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={f.alt} loading="lazy" decoding="async" /><figcaption>{f.label}</figcaption></figure>
+                  <figure><img src={media(f.image, f.sizes.at(-1))} {...dims(media(f.image, f.sizes.at(-1)))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 90vw, 380px" alt={f.alt} loading="lazy" decoding="async" /><figcaption>{f.label}</figcaption></figure>
                   {q === b.pick && <svg class="xn-mark" viewBox="0 0 200 140" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M18 70C14 30 70 10 112 12C160 14 192 40 188 74C184 112 132 132 88 128C40 124 10 104 22 62C26 46 40 34 56 28" /></svg>}
                 </li>))}
             </ul>
@@ -476,8 +481,8 @@ const STEPS = [
                 {/* Pantalla de cámara, estilo C (monitor de dirección), elegido el 25-11-2026: photo = reencuadre y regla de tercios;
                     reel = las imágenes pasan una tras otra (simplificado a pedido del dueño); rec = grabación con código de tiempo. */}
                 <div class="xf-frame" data-cam={f.effect}>
-                  <img src={media(f.image, f.sizes.at(-1))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={f.alt} loading="lazy" decoding="async" />
-                  {f.effect === 'reel' && <span class="xc-mont" aria-hidden="true">{f.reel.map((n: string) => <img src={media(n, 640)} srcset={srcset(n, [640, 1024])} sizes="(max-width: 880px) 100vw, 380px" alt="" loading="lazy" decoding="async" />)}</span>}
+                  <img src={media(f.image, f.sizes.at(-1))} {...dims(media(f.image, f.sizes.at(-1)))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={f.alt} loading="lazy" decoding="async" />
+                  {f.effect === 'reel' && <span class="xc-mont" aria-hidden="true">{f.reel.map((n: string) => <img src={media(n, 640)} {...dims(media(n, 640))} srcset={srcset(n, [640, 1024])} sizes="(max-width: 880px) 100vw, 380px" alt="" loading="lazy" decoding="async" />)}</span>}
                   {f.effect === 'photo' && <span class="xc-g3" aria-hidden="true"><span class="xc-grid"></span><b class="xc-pt"></b></span>}
                   <span class="xf-bar t" aria-hidden="true"></span><span class="xf-bar b" aria-hidden="true"></span>
                   <span class="xc" aria-hidden="true">
@@ -513,7 +518,7 @@ const STEPS = [
           <figure class="v4-photo" data-curtain>
             <span class="v4-photo-in">
               <img src={media(b.image, (b.sizes ?? [640, 1280]).at(-1))} srcset={srcset(b.image, b.sizes)} sizes="(max-width: 880px) 100vw, 560px"
-                width={b.width} height={b.height} alt={b.alt} loading="lazy" decoding="async" />
+                {...dims(media(b.image, (b.sizes ?? [640, 1280]).at(-1)))} alt={b.alt} loading="lazy" decoding="async" />
               <span class="v4-curtain" aria-hidden="true"></span>
             </span>
           </figure>
@@ -586,7 +591,7 @@ const STEPS = [
             <div class="v4-e3-track">
               {(items.length > 1 ? [...items, ...items, ...items] : items).map((c: any, k: number) => (
                 <a class:list={['v4-e3-slide', items.length === 1 && 'cur']} href={yt(c.video)} target="_blank" rel="noopener noreferrer" data-video={c.id} tabindex="-1" aria-hidden="true" draggable="false" data-slide={k % items.length}>
-                  <img src={caseImage(c.id)} width="1280" height="720" alt="" loading="lazy" decoding="async" draggable="false" />
+                  <img src={caseImage(c.id)} {...dims(caseImage(c.id))} alt="" loading="lazy" decoding="async" draggable="false" />
                   <span class="v4-play"><Icon name="play" size={30} /></span>
                 </a>))}
             </div>
@@ -603,6 +608,206 @@ const STEPS = [
           <Heading text={s.title} class="v4-quote-h" />
           <p class="v4-state">{q.before}{q.accent && <em>{q.accent}</em>}{q.after}</p>
           {(q.rest.length > 0 || s.links.length > 0 || introFirst(k).length > 0) && <div class="v4-rest">{[...introFirst(k), ...q.rest].map((p: string) => <p>{p}</p>)}<SeeAlso links={s.links} /></div>}
+          {/* Nosotros (30-11-2026, sin nombres ni rostros): cada línea de la frase abre su servicio, con la foto de su página. */}
+          {b.lineas && <ul class="nl" data-list aria-label="Líneas de Rhino">
+            {b.lineas.map((l: any, j: number) => (
+              <li class="nl-i" style={`--i:${j}`}><PageLink pageId={l.page} label={l.word} class="nl-a">
+                <img src={media(l.image, 900)} srcset={srcset(l.image, [900, 1536])} sizes="(max-width: 760px) 100vw, 46vw" {...dims(media(l.image, 900))} alt="" loading="lazy" decoding="async" />
+                <span class="nl-copy"><b>{l.word}</b><span class="nl-h">{getPage(l.page).h1}</span><span class="nl-go">Ver servicio <Icon size={18} /></span></span>
+              </PageLink></li>))}
+          </ul>}
+        </div>
+      </section>);
+    }
+    // Nosotros (29-11-2026): retratos con el marco de enfoque de la cámara, que se cierra sobre cada persona al entrar.
+    if (b.type === 'equipo') {
+      if (b.photos.length !== s.items.length) throw new Error(`${page.id}: «equipo» necesita un retrato por persona (${s.items.length})`);
+      return (
+      <section id={id} class:list={['v4-sec', b.bg]}>
+        <div class="wrap">
+          <div class="ne-head"><Heading text={s.title} />{[...introFirst(k), ...s.paragraphs].map((p: string) => <p>{p}</p>)}{b.caption && <p class="x-caption x-temp">{b.caption}</p>}</div>
+          <ul class="ne-list" data-list>
+            {s.items.map((it: string, j: number) => { const x = listItem(it); const cut = x.d.indexOf('. '); const f = b.photos[j]; return (
+              <li class="ne" style={`--i:${j}`}>
+                <figure class="ne-ph"><img src={media(f.image, f.sizes.at(-1))} srcset={srcset(f.image, f.sizes)} sizes="(max-width: 880px) 46vw, 270px" width="800" height="1000" alt={f.alt} loading="lazy" decoding="async" />
+                  <span class="ne-af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figure>
+                <h3>{x.t}</h3><p class="ne-role">{cut > 0 ? x.d.slice(0, cut) : x.d}</p>{cut > 0 && <p>{x.d.slice(cut + 2)}</p>}
+              </li>); })}
+          </ul>
+        </div>
+      </section>);
+    }
+    // Nosotros: la trayectoria como una línea que se dibuja de hito en hito.
+    if (b.type === 'hitos') return (
+      <section id={id} class:list={['v4-sec', b.bg]}>
+        <div class="wrap">
+          {copy()}
+          {b.caption && <p class="x-caption x-temp">{b.caption}</p>}
+          <ol class:list={['nh-list', `n${s.items.length}`]} data-list>
+            {s.items.map((it: string, j: number) => { const x = listItem(it); return (
+              <li class="nh" style={`--i:${j}`}><span class="nh-dot" aria-hidden="true"></span><b class="nh-k">{x.t}</b><p>{cap(x.d)}</p></li>); })}
+          </ol>
+        </div>
+      </section>);
+    // Contacto: los canales directos (teléfono y correo de la ficha; WhatsApp con el número del sitio).
+    if (b.type === 'canales') {
+      const canales = [
+        ['phone', 'Llámanos', '965 683 542', 'tel:+51965683542'],
+        ['message', 'Escríbenos por WhatsApp', '965 683 542', wa],
+        ['mail', 'Escríbenos por correo', 'info@rhinoaudiovisuales.com', mail],
+      ];
+      return (
+      <section id={id} class:list={['v4-sec', b.bg]}>
+        <div class="wrap cc-grid">
+          <div class="cc-head"><Heading text={s.title} />{[...introFirst(k), ...s.paragraphs].map((p: string) => <p>{p}</p>)}
+            {s.items.map((it: string) => { const x = listItem(it); return <p class="cc-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="url(#v4-brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.calendar} /></svg><span>{x.t ? <><strong>{x.t}:</strong> {x.d}</> : it}</span></p>; })}</div>
+          <ul class="cc-list" data-list>
+            {canales.map(([icon, label, value, href], j) => (
+              <li style={`--i:${j}`}><a class="cc" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                <span class="cc-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="url(#v4-brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC[icon]} /></svg></span>
+                <span class="cc-txt"><span class="cc-l">{label}</span><span class="cc-v">{value.includes('@') ? <>{value.split('@')[0]}<wbr />@{value.split('@')[1]}</> : value}</span></span>
+                <span class="cc-go" aria-hidden="true"><Icon size={20} /></span></a></li>))}
+          </ul>
+        </div>
+      </section>);
+    }
+    // Contacto: lo necesario para empezar y el formulario. No envía nada a un servidor: valida en el navegador y prepara
+    // el mensaje para WhatsApp o correo (contenido temporal hasta que exista una recepción verificable, F6).
+    if (b.type === 'formulario') {
+      const [need, form] = b.group;
+      // 30-11-2026 (opción 2 del dueño): con el correo configurado en Vercel (RHINO_SMTP_HOST/USER/PASS) la consulta se envía
+      // directo a info@rhinoaudiovisuales.com por la función /api/consulta, como el PHP de la web antigua. Aquí solo se mira si
+      // existen; su valor nunca llega al HTML. Sin ellas, el formulario prepara el mensaje para WhatsApp o correo.
+      // Opción A: en producción el formulario solo sale si la Política de privacidad (P35) se publica; si no, quedan los canales.
+      const direct = Boolean(process.env.RHINO_SMTP_HOST && process.env.RHINO_SMTP_USER && process.env.RHINO_SMTP_PASS);
+      const showForm = isLinkable('P35');
+      const servicios = ['Cobertura de eventos', 'Streaming o podcast', 'Catering corporativo', 'Producción audiovisual', 'Fotografía o estudio', 'Otro o varios'];
+      return (
+      <section id="formulario" class:list={['v4-sec', b.bg]} aria-labelledby="formulario-titulo">
+        <div class="wrap cf-grid">
+          <div class="cf-head"><Heading text={need.title} />{need.paragraphs.map((p: string) => <p>{p}</p>)}</div>
+          <div class="cf-card">
+            <h2 id="formulario-titulo" class="cf-title">{form.title}</h2>
+            {!showForm ? (<>
+              <p class="cf-intro">Escríbenos directamente: te respondemos por el mismo canal.</p>
+              <div class="cf-acts">
+                <a class="action gradient-action" href="https://wa.me/51965683542" target="_blank" rel="noopener"><span>Escribir por WhatsApp</span><span class="action-arrow"><Icon /></span></a>
+                <a class="cf-alt" href="mailto:info@rhinoaudiovisuales.com">info@rhinoaudiovisuales.com <Icon size={18} /></a>
+              </div>
+            </>) : (<>
+            {(direct && b.introDirecto ? b.introDirecto : form.paragraphs).map((p: string) => <p class="cf-intro">{p}</p>)}
+            <form class="cf" data-consulta data-envio={direct ? '/api/consulta' : undefined} method="post" action="#formulario" novalidate>
+              <input class="cf-hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+              <div class="cf-row">
+                <label class="cf-f"><span>Nombre <em>(obligatorio)</em></span><input name="nombre" type="text" autocomplete="name" required maxlength="80" /></label>
+                <label class="cf-f"><span>Correo de respuesta <em>(obligatorio)</em></span><input name="correo" type="email" autocomplete="email" required maxlength="120" /></label>
+              </div>
+              <label class="cf-f"><span>Servicio <em>(opcional)</em></span>
+                <select name="servicio"><option value="">Aún no lo sé</option>{servicios.map(o => <option>{o}</option>)}</select></label>
+              <label class="cf-f"><span>¿Qué necesitas? <em>(obligatorio)</em></span><textarea name="necesidad" rows="4" required maxlength="1500" placeholder="Por ejemplo: grabar la conferencia anual de mi empresa y transmitirla en vivo."></textarea></label>
+              <details class="cf-more"><summary><span>Añadir fecha, lugar y participantes <em>(opcional)</em></span></summary>
+                <div class="cf-row cf-row3">
+                  <label class="cf-f"><span>Fecha</span><input name="fecha" type="text" maxlength="60" placeholder="Ej.: 12 de diciembre" /></label>
+                  <label class="cf-f"><span>Lugar</span><input name="lugar" type="text" maxlength="80" placeholder="Distrito o local" /></label>
+                  <label class="cf-f"><span>Participantes</span><input name="participantes" type="number" min="1" max="100000" inputmode="numeric" /></label>
+                </div>
+                <label class="cf-f"><span>Referencias</span><input name="referencias" type="text" maxlength="300" placeholder="Un enlace o una descripción" /></label>
+              </details>
+              <label class="cf-ok"><input name="privacidad" type="checkbox" required /><span>Acepto que Rhino use estos datos solo para responder mi consulta, según la <a href="/politica-de-privacidad/">política de privacidad</a>.</span></label>
+              <div class="cf-acts">
+                {direct ? (<>
+                  <button class="action gradient-action" type="submit" value="send" disabled><span>Enviar consulta</span><span class="action-arrow"><Icon /></span></button>
+                  <button class="cf-alt" type="submit" value="wa" disabled>Enviar por WhatsApp <Icon size={18} /></button>
+                </>) : (<>
+                  <button class="action gradient-action" type="submit" value="wa" disabled><span>Enviar por WhatsApp</span><span class="action-arrow"><Icon /></span></button>
+                  <button class="cf-alt" type="submit" value="mail" disabled>Enviar por correo <Icon size={18} /></button>
+                </>)}
+              </div>
+              <p class="cf-status" role="status" aria-live="polite"></p>
+              <button class="cf-copy" type="button" hidden>Copiar mensaje</button>
+              <textarea class="cf-out" readonly hidden aria-label="Tu mensaje, para copiarlo" rows="6"></textarea>
+              <noscript><p class="cf-status">Este formulario necesita JavaScript. Escríbenos al 965 683 542 o a info@rhinoaudiovisuales.com.</p></noscript>
+            </form>
+            </>)}
+          </div>
+        </div>
+      </section>);
+    }
+    // Fotos corporativas (29-11-2026): cuatro retratos en silueta (sin personas reales) que pasan de no tener criterio
+    // a formar una serie: mismo encuadre, fondo, luz y tratamiento. Botones para comparar; sin JavaScript se ve la serie.
+    if (b.type === 'encuadre') return (
+      <section id={id} class:list={['v4-sec', b.bg]}>
+        <div class="wrap ve-grid">
+          {copy('ve-head')}
+          <figure class="ve" data-list data-encuadre>
+            <div class="ve-ctrl" role="group" aria-label="Comparar los retratos">
+              <button type="button" data-ve="mix" aria-pressed="false">Sin criterio común</button>
+              <button type="button" data-ve="serie" aria-pressed="true">Con criterio común</button>
+            </div>
+            <div class="ve-row" aria-hidden="true">
+              {[0, 1, 2, 3].map(q => (
+                <span class:list={['ve-fr', `f${q}`]}><svg viewBox="0 0 100 125"><g><ellipse cx="50" cy="47" rx="14.5" ry="17.5" /><path d="M43 62h14v10H43z" /><path d="M14 125c2-30 18-46 36-46s34 16 36 46z" /></g></svg></span>))}
+              <i class="ve-guide g1"><em>altura de los ojos</em></i><i class="ve-guide g2"><em>corte</em></i>
+            </div>
+          </figure>
+        </div>
+      </section>);
+    // Desarrollo web (29-11-2026): muestras de webs en una ventana de navegador y un teléfono; la página se recorre sola
+    // mientras está a la vista (botón para pausar; con «reducir movimiento» queda quieta hasta que se pulse).
+    if (b.type === 'webs') {
+      if (b.sites.length !== s.items.length) throw new Error(`${page.id}: «webs» necesita una web por elemento (${s.items.length})`);
+      return (
+      <section id={id} class:list={['v4-sec', b.bg]}>
+        <div class="wrap">
+          {copy()}
+          {b.caption && <p class="x-caption x-temp">{b.caption}</p>}
+          <div class="wb" data-webs>
+            <ul class="wb-list">
+              {s.items.map((it: string, q: number) => { const x = listItem(it); const cut = x.d.indexOf('. '); return (
+                <li><button type="button" class="wb-opt" data-m={q} aria-pressed={q === 0 ? 'true' : 'false'}>
+                  <b>{x.t}</b><span class="wb-sector">{cut > 0 ? x.d.slice(0, cut) : x.d}</span>{cut > 0 && <span class="wb-desc">{x.d.slice(cut + 2)}</span>}</button></li>); })}
+            </ul>
+            <div class="wb-stage">
+              <div class="wb-browser">
+                <div class="wb-bar" aria-hidden="true"><i></i><i></i><i></i>{b.sites.map((w: any, q: number) => <span class:list={['wb-url', q === 0 && 'on']} data-m={q}>{w.host}</span>)}</div>
+                <div class="wb-view">{b.sites.map((w: any, q: number) => <img class:list={['wb-shot', q === 0 && 'on']} data-m={q} aria-hidden={q === 0 ? undefined : 'true'} src={media(w.web, 1000)} {...dims(media(w.web, 1000))} srcset={`${media(w.web, 640)} 640w, ${media(w.web, 1000)} 1000w`} sizes="(max-width: 880px) 92vw, 640px" alt={w.alt} loading="lazy" decoding="async" />)}</div>
+              </div>
+              <div class="wb-phone" aria-hidden="true"><div class="wb-view">{b.sites.map((w: any, q: number) => <img class:list={['wb-shot', q === 0 && 'on']} data-m={q} src={media(w.movil, 360)} {...dims(media(w.movil, 360))} alt="" loading="lazy" decoding="async" />)}</div></div>
+              <div class="wb-acts">
+                <button type="button" class="wb-play" aria-pressed="false" data-webs-play>Pausar el recorrido</button>
+                {b.sites.map((w: any, q: number) => <a class:list={['inline-action wb-link', q === 0 && 'on']} data-m={q} hidden={q === 0 ? undefined : true} href={w.url} target="_blank" rel="noopener noreferrer">Abrir {w.name} <Icon size={18} /></a>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>);
+    }
+    if (b.type === 'checklist' && b.mesa && s.items.length === 4) {
+      const half = [s.items.slice(0, 2), s.items.slice(2)];
+      const mesaItem = (it: string, j: number) => (
+        <li class="v4-mesa-item" style={`--i:${j}`}><h3 class="v4-mesa-k">{b.labels?.[j]}</h3><span class="v4-mesa-bar" aria-hidden="true"></span><p>{it}</p></li>);
+      return (
+      <section id={id} class:list={['v4-sec v4-check v4-mesa', b.bg]}>
+        <div class="wrap">
+          <div class="v4-mesa-top"><Heading text={s.title} /><div>{[...introFirst(k), ...s.paragraphs].map((p: string) => <p>{p}</p>)}<SeeAlso links={s.links} /></div></div>
+          <div class="v4-mesa-grid" data-list>
+            <ul class="v4-mesa-col v4-mesa-l">{half[0].map((it: string, j: number) => mesaItem(it, j))}</ul>
+            <div class="v4-mesa-table" aria-hidden="true">
+              <svg viewBox="0 0 320 300" width="320" height="300">
+                <defs><linearGradient id="v4-mesa-g" gradientUnits="userSpaceOnUse" x1="50" y1="0" x2="270" y2="0"><stop stop-color="#fe802d"/><stop offset=".5" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient></defs>
+                <rect class="v4-mesa-mat" x="20" y="40" width="280" height="220" rx="22"/>
+                <circle class="v4-mesa-d" style="--s:0" pathLength="1" cx="160" cy="160" r="64"/>
+                <circle class="v4-mesa-d thin" style="--s:1" pathLength="1" cx="160" cy="160" r="44"/>
+                <path class="v4-mesa-d" style="--s:2" pathLength="1" d="M66 110v30a8 8 0 0 0 8 8h0a8 8 0 0 0 8-8v-30M74 110v28M74 148v62"/>
+                <path class="v4-mesa-d" style="--s:3" pathLength="1" d="M248 110c12 10 12 38 0 52v48"/>
+                <path class="v4-mesa-d" style="--s:4" pathLength="1" d="M122 78h60"/>
+                <ellipse class="v4-mesa-d" style="--s:4" pathLength="1" cx="192" cy="78" rx="10" ry="6"/>
+                <circle class="v4-mesa-d" style="--s:5" pathLength="1" cx="252" cy="78" r="17"/>
+                <circle class="v4-mesa-d thin" style="--s:6" pathLength="1" cx="252" cy="78" r="9"/>
+              </svg>
+            </div>
+            <ul class="v4-mesa-col v4-mesa-r">{half[1].map((it: string, j: number) => mesaItem(it, j + 2))}</ul>
+          </div>
         </div>
       </section>);
     }
@@ -635,7 +840,7 @@ const STEPS = [
       <section id={id} class="v4-band">
         <div class:list={['v4-band-img', b.confeti && 'xb-confeti']} data-x-open={b.confeti ? '' : undefined}>
           {b.confeti && <canvas class="xb-canvas" aria-hidden="true"></canvas>}
-          <img src={media(b.image, (b.sizes ?? [640, 1280]).at(-1))} srcset={srcset(b.image, b.sizes)} sizes="100vw" alt={b.alt} loading="lazy" decoding="async" />
+          <img src={media(b.image, (b.sizes ?? [640, 1280]).at(-1))} {...dims(media(b.image, (b.sizes ?? [640, 1280]).at(-1)))} srcset={srcset(b.image, b.sizes)} sizes="100vw" alt={b.alt} loading="lazy" decoding="async" />
           <div class="wrap"><Heading text={s.title} class="v4-band-title" /></div>
         </div>
         <div class="wrap"><div class="v4-band-card">{s.paragraphs.map((p: string) => <p>{p}</p>)}<SeeAlso links={s.links} /></div></div>
@@ -680,7 +885,7 @@ const STEPS = [
           <h2 id="v4-close-title" class="v4-h2" data-rotulo><span class="v4-h2-text">{closing.title}</span><span class="presentation-accent" aria-hidden="true"></span></h2>
           {closing.paragraphs.map((p: string) => <p>{p}</p>)}
           <div class="v4-acts">
-            <a class="action gradient-action" data-magnet href={wa} target="_blank" rel="noopener noreferrer"><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
+            <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
             <a class="inline-action" href={mail}>Escribir por correo <Icon size={18} /></a>
           </div>
           <SeeAlso links={closing.links ?? []} />
@@ -697,3 +902,5 @@ const STEPS = [
 <script src="../../scripts/v4-motion.ts"></script>
 <script src="../../scripts/escena-motion.ts"></script>
 <script src="../../scripts/fotogramas-camara.ts"></script>
+<script src="../../scripts/consulta.ts"></script>
+<script src="../../scripts/bloques-servicio.ts"></script>

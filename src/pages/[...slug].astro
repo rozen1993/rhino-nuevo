@@ -13,13 +13,15 @@ import ShowTelon from '../components/page/ShowTelon.astro';
 import Construction from '../components/Construction.astro';
 import maquetas from '../data/maquetas-v4.json';
 import { pages, getPage, getBuildConfig } from '../lib/seo.mjs';
-import { getPageContent, hasTemporal } from '../lib/content.mjs';
+import { getPageContent, hasTemporal, isAvailable } from '../lib/content.mjs';
+import { srcsetOf } from '../lib/dims.mjs';
 
 export function getStaticPaths() {
   // En el artefacto de producción, una página con contenido temporal de maqueta se genera «en construcción» (27-11-2026).
   const production = getBuildConfig().target === 'production';
   return pages
-    .filter(page => page.type === 'html' && page.path !== '/' && (page.implemented || page.id !== 'P34'))
+    // Opción A (30-11-2026): en producción no se genera ninguna página «en construcción».
+    .filter(page => page.type === 'html' && page.path !== '/' && (page.implemented || page.id !== 'P34') && (!production || isAvailable(page)))
     .map(page => ({ params: { slug: page.path.replace(/^\/|\/$/g, '') }, props: { id: page.id, pending: !page.implemented || (production && hasTemporal(page)) } }));
 }
 
@@ -31,8 +33,13 @@ const layout = (maquetas as Record<string, any>)[page.id];
 const service = !pending && extra.service && page.schemaCandidates.some((type: string) => type.startsWith('Service'))
   ? { confirmedVisible: true as const, name: page.h1, description: intro }
   : undefined;
+// La foto de la cabecera es el LCP: se precarga con los mismos srcset y sizes que usa la <img> (30-11-2026).
+const HERO_SIZES = '(max-width: 760px) 260vw, 100vw';
+const heroPreload = pending ? undefined : page.id === 'P19'
+  ? { srcset: '/media/show-telon/escenario-900.webp 900w, /media/show-telon/escenario-1774.webp 1774w', sizes: HERO_SIZES }
+  : layout?.hero ? { srcset: srcsetOf(layout.hero.sizes.map((w: number) => `/media/${layout.hero.image}-${w}.webp`)), sizes: HERO_SIZES } : undefined;
 ---
-<InteriorLayout pageId={page.id} service={service || undefined} pending={pending} fullHero={Boolean(layout?.hero)}>
+<InteriorLayout pageId={page.id} service={service || undefined} pending={pending} fullHero={Boolean(layout?.hero)} heroPreload={heroPreload}>
   {pending ? <Construction page={page} /> : page.id === 'P19' ? <ShowTelon page={page} content={content} /> : layout ? <V4Page page={page} content={content} layout={layout} /> : (
   <main id="main" class="page-main">
     <PageHero page={page} intro={intro} cta={cta} whatsapp={extra.whatsapp} hero={extra.hero} />

@@ -4,6 +4,7 @@ import Atmosphere from './Atmosphere.astro';
 import ParticleField from './ParticleField.astro';
 import Icon from './Icon.astro';
 import PageLink from './PageLink.astro';
+import { isLinkable } from '../lib/content.mjs';
 const homeAnchor = (anchor: string) => `${Astro.url.pathname === '/' ? '' : '/'}#${anchor}`;
 ---
 <footer id="pie" class="site-footer color-field">
@@ -27,7 +28,7 @@ const homeAnchor = (anchor: string) => `${Astro.url.pathname === '/' ? '' : '/'}
       <PageLink pageId="P02" label="Servicios" fallbackHref={homeAnchor('servicios')}/>
       <PageLink pageId="P32" label="Nosotros"/>
       <PageLink pageId="P33" label="Contacto" fallbackHref={homeAnchor('consulta')}/>
-      <PageLink pageId="P35" label="Política de privacidad"/>
+      {isLinkable('P35') && <PageLink pageId="P35" label="Política de privacidad"/>}
     </nav>
     <p class="footer-word" aria-hidden="true">RHINO</p>
   </div>

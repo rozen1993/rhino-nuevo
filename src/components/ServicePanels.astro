@@ -1,4 +1,5 @@
 ---
+import { dims, srcsetOf } from '../lib/dims.mjs';
 import Icon from './Icon.astro';import services from '../data/services.json';
 import PageLink from './PageLink.astro';
 import '../styles/servicios-vivos.css';
@@ -39,8 +40,8 @@ const gesture=(pid:string)=>pid==='P05'?'rec':pid==='P06'?'live':'';
     {section.links.map(([pid,label]:string[],i:number)=>{ const e=escenas[pid]; const [term,...rest]=section.items[i].split(': '); return (
     <article class:list={['sv-p',i===1&&'on']} data-k={pid}>
       <div class="sv-media" data-foto-viva={JSON.stringify(e.fx)}>
-        <img src={`/media/${e.img}-${e.sizes[1]}.webp`} srcset={e.sizes.map(w=>`/media/${e.img}-${w}.webp ${w}w`).join(', ')} sizes="(max-width: 700px) calc(100vw - 40px), 700px"
-          width={e.w} height={e.h} alt={e.alt} loading="lazy" decoding="async" style={`object-position:${e.fx.pos[0]*100}% ${e.fx.pos[1]*100}%`}/>
+        <img src={`/media/${e.img}-${e.sizes[1]}.webp`} srcset={srcsetOf(e.sizes.map((w:number)=>`/media/${e.img}-${w}.webp`))} sizes="(max-width: 700px) calc(100vw - 40px), 700px"
+          {...dims(`/media/${e.img}-${e.sizes[1]}.webp`)} alt={e.alt} loading="lazy" decoding="async" style={`object-position:${e.fx.pos[0]*100}% ${e.fx.pos[1]*100}%`}/>
       </div>
       {gesture(pid)==='rec' && <span class="sv-fx sv-rec" aria-hidden="true"><i></i>REC</span>}
       {gesture(pid)==='rec' && <span class="sv-fx sv-vf" aria-hidden="true"><b></b><b></b><b></b><b></b></span>}
@@ -61,7 +62,7 @@ const gesture=(pid:string)=>pid==='P05'?'rec':pid==='P06'?'live':'';
     {section.links.map(([id,label]:string[],i:number)=><article class:list={['service-panel',i===0&&'is-active']}>
       <h3 class="panel-heading"><button class="panel-trigger" id={`${id}-trigger`} aria-expanded="true" aria-controls={`${id}-body`}><span class="service-icon"><Icon name={icons[id]}/></span><span class="panel-title">{label}</span><span class="panel-number" aria-hidden="true" data-number={`0${i+1}`}></span></button></h3>
       <div class="panel-content" id={`${id}-body`}>
-        <div class="service-image"><img src={`/media/${assets[id]}-${large[id]}.webp`} srcset={`/media/${assets[id]}-480.webp 480w, /media/${assets[id]}-${large[id]}.webp ${large[id]}w`} sizes="(max-width: 650px) calc(100vw - 40px), 450px" alt={id==='P05'?'Expositor en Premium Tasting Lima':`Imagen ilustrativa para ${label.toLowerCase()}`} width={large[id]} height={heights[id]} loading="lazy"/></div>
+        <div class="service-image"><img src={`/media/${assets[id]}-${large[id]}.webp`} srcset={srcsetOf([`/media/${assets[id]}-480.webp`, `/media/${assets[id]}-${large[id]}.webp`])} sizes="(max-width: 650px) calc(100vw - 40px), 450px" alt={id==='P05'?'Expositor en Premium Tasting Lima':`Imagen ilustrativa para ${label.toLowerCase()}`} {...dims(`/media/${assets[id]}-${large[id]}.webp`)} loading="lazy"/></div>
         <div class="service-copy"><p>{group==='events'?section.items[i]:services[id as keyof typeof services].intro}</p><p class="service-prompt">{prompts[id]??'Cuéntanos el mensaje y el uso previsto de la pieza.'}</p><PageLink pageId={id} label={label} class="dark-action">{label}<Icon size={18}/></PageLink></div>
       </div>
     </article>)}

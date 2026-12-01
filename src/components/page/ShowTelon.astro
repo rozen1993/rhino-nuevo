@@ -1,4 +1,6 @@
 ---
+import { dims, srcsetOf } from '../../lib/dims.mjs';
+import { isLinkable } from '../../lib/content.mjs';
 // P19 · Show infantil navideño. Cabecera A con cinemagraph en vivo y secciones elegidas por el dueño el 25-11-2026
 // en el laboratorio de la página (visuales-claude/2026-11-25-laboratorio-show-pagina): 1B arco de escenario,
 // 2C tres escenas con telón, 3B banda con ficha del espacio y 4A cierre de la web (sin enlace de correo).
@@ -17,7 +19,7 @@ const { intro, sections: [family, program, venue], closing, extra, cta } = conte
 const whatsapp = 'https://wa.me/' + site.whatsapp + '?text=' + encodeURIComponent(extra.whatsapp);
 const media = '/media/show-telon';
 const IC = ICONS as Record<string, string>;
-const srcset = (name: string, sizes: number[]) => sizes.map(w => `/media/${name}-${w}.webp ${w}w`).join(', ');
+const srcset = (name: string, sizes: number[]) => srcsetOf(sizes.map(w => `/media/${name}-${w}.webp`));
 // 2C · cada tema del programa con su foto e icono, en el orden de la ficha (Personajes, Participación, Entrega de regalos).
 const SCENES = [
   { icon: 'sparkles', photo: 'p19-personajes', sizes: [640, 1024], alt: 'Manos con guantes de un personaje navideño sostienen una estrella de luz sobre las manos de los niños' },
@@ -34,7 +36,7 @@ const scenes = program.items.map((item: string, i: number) => {
 const SHARE = ['Distrito', 'Asistentes aproximados', 'Espacio disponible'];
 const ASK = ['Duración', 'Artistas', 'Materiales', 'Sonido', 'Iluminación'];
 // Enlaces de la ficha F6: Fiesta de fin de año (P20) y Contacto (P33, «Consulta y cotiza tu proyecto»).
-const related = [{ page: getPage('P20'), label: getShortName(getPage('P20')) }, { page: getPage('P33'), label: 'Consulta y cotiza tu proyecto' }];
+const related = [{ page: getPage('P20'), label: getShortName(getPage('P20')) }, { page: getPage('P33'), label: 'Consulta y cotiza tu proyecto' }].filter(r => isLinkable(r.page));
 const STEPS = [
   ['message', 'Cuéntanos tu necesidad.', 'Puede ser una idea, una fecha o un problema de comunicación.'],
   ['calendar', 'Comparte el contexto.', 'Para un evento: lugar y fecha, si los conoces. Para una pieza: mensaje y uso previsto.'],
@@ -66,7 +68,7 @@ const STEPS = [
   </section>
   <div class="wrap x-crumbs"><Breadcrumbs page={page}/></div>
 
-  <!-- 1B · arco de escenario: el telón se abre al aparecer -->
+  {/* 1B · arco de escenario: el telón se abre al aparecer */}
   <section class="v4-sec bg-w"><div class="wrap x-arch-split">
     <div class="v4-copy">
       <h2 data-rotulo="true" class="v4-h2"><span class="v4-h2-text">{family.title}</span><span class="presentation-accent" aria-hidden="true"></span></h2>
@@ -83,7 +85,7 @@ const STEPS = [
     </figure>
   </div></section>
 
-  <!-- 2C · tres escenas con telón -->
+  {/* 2C · tres escenas con telón */}
   <section class="v4-sec bg-l" data-live-group><div class="wrap">
     <div class="x-scenes-head">
       <h2 data-rotulo="true" class="v4-h2"><span class="v4-h2-text">{program.title}</span><span class="presentation-accent" aria-hidden="true"></span></h2>
@@ -93,7 +95,7 @@ const STEPS = [
       {scenes.map((sc: any) => (
         <li class="x-scene" data-x-open>
           <div class="x-scene-stage">
-            <img src={`/media/${sc.photo}-${sc.sizes[1]}.webp`} srcset={srcset(sc.photo, sc.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={sc.alt} loading="lazy" decoding="async" />
+            <img src={`/media/${sc.photo}-${sc.sizes[1]}.webp`} {...dims(`/media/${sc.photo}-${sc.sizes[1]}.webp`)} srcset={srcset(sc.photo, sc.sizes)} sizes="(max-width: 880px) 100vw, 380px" alt={sc.alt} loading="lazy" decoding="async" />
             <span class="x-velvet l" aria-hidden="true"></span><span class="x-velvet r" aria-hidden="true"></span>
           </div>
           <div class="x-scene-copy"><LiveIcon name={sc.icon} /><h3>{sc.title}</h3><p>{sc.text}</p></div>
@@ -101,10 +103,10 @@ const STEPS = [
     </ul>
   </div></section>
 
-  <!-- 3B · banda con ficha del espacio: los puntos se encienden como focos -->
+  {/* 3B · banda con ficha del espacio: los puntos se encienden como focos */}
   <section class="v4-band">
     <div class="v4-band-img">
-      <img src="/media/p19-espacio-1536.webp" srcset={srcset('p19-espacio', [960, 1536])} sizes="100vw" alt="Salón preparado para un show infantil con telón rojo, parlantes, luces y cojines para los niños" loading="lazy" decoding="async" />
+      <img src="/media/p19-espacio-1536.webp" {...dims('/media/p19-espacio-1536.webp')} srcset={srcset('p19-espacio', [960, 1536])} sizes="100vw" alt="Salón preparado para un show infantil con telón rojo, parlantes, luces y cojines para los niños" loading="lazy" decoding="async" />
       <div class="wrap"><h2 data-rotulo="true" class="v4-h2 v4-band-title"><span class="v4-h2-text">{venue.title}</span><span class="presentation-accent" aria-hidden="true"></span></h2></div>
     </div>
     <div class="wrap"><div class="v4-band-card x-band-card" data-x-lit>
@@ -116,7 +118,7 @@ const STEPS = [
     </div></div>
   </section>
 
-  <!-- Relacionados: los dos enlaces de la ficha F6 -->
+  {/* Relacionados: los dos enlaces de la ficha F6 */}
   <section class="v4-related color-field" aria-labelledby="v4-related-title">
     <Atmosphere seed={71} waves={false} />
     <ParticleField id="rhino-related-particles" label="servicios relacionados" />
@@ -135,7 +137,7 @@ const STEPS = [
     <svg class="v4-bottom-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" opacity=".22" d="M0 0C480 20 660 118 1440 2V90H0Z"/><path fill="#fff" opacity=".38" d="M0 30C550 80 880 108 1440 22V90H0Z"/><path fill="#fff" d="M0 48C550 110 1040 98 1440 46V90H0Z"/></svg>
   </section>
 
-  <!-- 4A · cierre de la web, sin enlace de correo (como la cabecera) -->
+  {/* 4A · cierre de la web, sin enlace de correo (como la cabecera) */}
   <section class="v4-close" aria-labelledby="v4-close-title">
     <div class="wrap v4-close-grid">
       <div class="v4-close-copy">

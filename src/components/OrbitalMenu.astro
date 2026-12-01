@@ -5,7 +5,7 @@
 // «Servicios» y «Portafolio» abren un segundo nivel: la opción pasa al centro y la rodean sus páginas hijas.
 // En pantallas pequeñas el segundo nivel es una lista por grupos. Comportamiento en src/scripts/navigation.ts.
 import { pages, getPage, getShortName } from '../lib/seo.mjs';
-import { getPageContent } from '../lib/content.mjs';
+import { getPageContent, isAvailable, isLinkable } from '../lib/content.mjs';
 import { ICONS, iconFor } from '../lib/iconos.mjs';
 
 const IC: Record<string, string> = {
@@ -18,8 +18,9 @@ const p02 = getPageContent(getPage('P02'));
 const GROUP_KEYS = ['comunicar', 'eventos', 'imagenes', 'digital'];
 const label: Record<string, string> = {}, group: Record<string, string> = {};
 p02.sections.forEach((s: any, i: number) => s.links.forEach(([id, l]: string[]) => { label[id] ??= l; group[id] ??= GROUP_KEYS[i] ?? 'otros'; }));
-const kids = pages.filter((p: any) => p.parentId === 'P02' && p.type === 'html')
-  .map((p: any) => ({ id: p.id, label: label[p.id] ?? getShortName(p), href: p.path, icon: iconFor(p.id), soon: !p.implemented, group: group[p.id] ?? 'otros' }));
+// Opción A (30-11-2026): en producción solo aparecen las páginas que se publican.
+const kids = pages.filter((p: any) => p.parentId === 'P02' && p.type === 'html' && isLinkable(p))
+  .map((p: any) => ({ id: p.id, label: label[p.id] ?? getShortName(p), href: p.path, icon: iconFor(p.id), soon: !isAvailable(p), group: group[p.id] ?? 'otros' }));
 const GROUPS = [
   { key: 'eventos', title: 'Eventos', ring: 'inner' },
   { key: 'comunicar', title: 'Comunicar una idea', ring: 'outer' },
@@ -27,21 +28,24 @@ const GROUPS = [
   { key: 'digital', title: 'Contenido digital y web', ring: 'outer' },
 ].map(g => ({ ...g, items: kids.filter(k => k.group === g.key) }));
 const CASE_IMG: Record<string, string> = { P28: 'redinter', P29: 'tasting', P30: 'bloom', P31: 'adidas' };
-const cases = pages.filter((p: any) => p.parentId === 'P27' && p.type === 'html')
-  .map((p: any) => ({ id: p.id, label: getShortName(p), href: p.path, img: CASE_IMG[p.id], soon: !p.implemented }));
+const cases = pages.filter((p: any) => p.parentId === 'P27' && p.type === 'html' && isLinkable(p))
+  .map((p: any) => ({ id: p.id, label: getShortName(p), href: p.path, img: CASE_IMG[p.id], soon: !isAvailable(p) }));
 const page = (id: string) => getPage(id);
 // Temporada (pedido del dueño, 25-11-2026): en noviembre y diciembre, el hueco de Pantallas LED (P11) lo ocupa el
 // Show navideño (P19). El cambio lo hace navigation.ts en el navegador según la fecha de Lima; sin JavaScript queda P11.
 const SEASON_SLOT = 'P11';
 const show = page('P19');
-const seasonItem = { id: show.id, label: 'Show navideño', href: show.path, icon: iconFor(show.id), soon: !show.implemented };
+// Si Pantallas LED no se publica, el Show navideño entra igual en temporada, al final del grupo de P11 (navigation.ts).
+const seasonGroup = isLinkable(SEASON_SLOT) ? null : (group[SEASON_SLOT] ?? 'eventos');
+const seasonItem = { id: show.id, label: 'Show navideño', href: show.path, icon: iconFor(show.id), soon: !isAvailable(show) };
 const MAIN = [
   { label: 'Inicio', href: '/', icon: 'home' },
   { label: 'Servicios', sub: 'servicios', icon: 'briefcase' },
-  { label: 'Portafolio', sub: 'portafolio', icon: 'film' },
-  { label: 'Nosotros', href: page('P32').path, icon: 'users', soon: !page('P32').implemented },
-  { label: 'Contacto', href: page('P33').path, icon: 'mail', soon: !page('P33').implemented },
+  ...(isLinkable('P27') ? [{ label: 'Portafolio', sub: 'portafolio', icon: 'film' }] : []),
+  ...(isLinkable('P32') ? [{ label: 'Nosotros', href: page('P32').path, icon: 'users', soon: !isAvailable(page('P32')) }] : []),
+  ...(isLinkable('P33') ? [{ label: 'Contacto', href: page('P33').path, icon: 'mail', soon: !isAvailable(page('P33')) }] : []),
 ];
+const STEP = 360 / MAIN.length;
 const svg = (name: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name] ?? ''}</svg>`;
 const ring = (cls: string) => `<svg class="om-ring ${cls}" viewBox="-101 -101 202 202" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="0" cy="0" rx="100" ry="100" vector-effect="non-scaling-stroke"/></svg>`;
 const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
@@ -54,16 +58,16 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
   <svg width="0" height="0" class="om-defs" aria-hidden="true"><defs><linearGradient id="om-ink" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fe802d"/><stop offset=".5" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient></defs></svg>
 
   <nav class="om-nav" aria-label="Navegación principal">
-    <!-- Primer nivel -->
+    {/* Primer nivel */}
     <div class="om-level om-main" data-level="main">
       <Fragment set:html={ring('om-r1 om-spin')} /><Fragment set:html={ring('om-r2 om-spin om-rev')} />
       <div class="om-dots" aria-hidden="true">{DOTS.map((a, i) => <span class="om-dot" style={`--a:${a}deg;--k:${i % 2 ? .62 : 1}`}></span>)}</div>
-      <div class="om-lines" aria-hidden="true">{MAIN.map((_, i) => <span class="om-line" style={`--a:${-90 + i * 72}deg`}></span>)}</div>
+      <div class="om-lines" aria-hidden="true">{MAIN.map((_, i) => <span class="om-line" style={`--a:${-90 + i * STEP}deg`}></span>)}</div>
       <span class="om-glow" aria-hidden="true"></span>
       <span class="om-hub" aria-hidden="true"><b>R</b></span>
       <ul class="om-items">
         {MAIN.map((it, i) => (
-          <li class="om-li" data-a={-90 + i * 72} data-ring="main">
+          <li class="om-li" data-a={-90 + i * STEP} data-ring="main">
             {it.sub
               ? <button type="button" class="om-item has-sub" data-sub={it.sub} aria-expanded="false" aria-controls={`om-${it.sub}`}><span class="om-ic"><Fragment set:html={svg(it.icon)} /></span><span class="om-lb">{it.label}</span></button>
               : <a class:list={['om-item', it.soon && 'soon']} href={it.href}><span class="om-ic"><Fragment set:html={svg(it.icon)} /></span><span class="om-lb">{it.label}</span>{it.soon && <span class="om-soon">pronto</span>}</a>}
@@ -71,7 +75,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
       </ul>
     </div>
 
-    <!-- Segundo nivel: Servicios -->
+    {/* Segundo nivel: Servicios */}
     <div class="om-level om-sub" id="om-servicios" data-level="servicios" hidden>
       <Fragment set:html={ring('om-r-in om-spin')} /><Fragment set:html={ring('om-r-out om-spin om-rev')} />
       <span class="om-glow" aria-hidden="true"></span>
@@ -83,7 +87,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
             <ul class="om-items">
               {g.items.map(k => (
                 <li class="om-li" data-ring={g.ring} data-season-slot={k.id === SEASON_SLOT ? '' : undefined}><a class:list={['om-item', k.soon && 'soon']} href={k.href}><span class="om-ic"><Fragment set:html={svg(k.icon)} /></span><span class="om-lb">{k.label}</span>{k.soon && <span class="om-soon">pronto</span>}</a></li>))}
-              {g.items.some(k => k.id === SEASON_SLOT) && <template data-season-item>
+              {(g.items.some(k => k.id === SEASON_SLOT) || g.key === seasonGroup) && <template data-season-item>
                 <li class="om-li" data-ring={g.ring}><a class:list={['om-item', seasonItem.soon && 'soon']} href={seasonItem.href}><span class="om-ic"><Fragment set:html={svg(seasonItem.icon)} /></span><span class="om-lb">{seasonItem.label}</span></a></li>
               </template>}
             </ul>
@@ -91,8 +95,8 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
       </div>
     </div>
 
-    <!-- Segundo nivel: Portafolio -->
-    <div class="om-level om-sub" id="om-portafolio" data-level="portafolio" hidden>
+    {/* Segundo nivel: Portafolio (solo si se publica, opción A) */}
+    {isLinkable('P27') && <div class="om-level om-sub" id="om-portafolio" data-level="portafolio" hidden>
       <Fragment set:html={ring('om-r-port om-spin')} /><Fragment set:html={ring('om-r-port2 om-spin om-rev')} />
       <span class="om-glow" aria-hidden="true"></span>
       <a class="om-hub om-hub-link" href={page('P27').path} aria-label="Portafolio: ver todos los proyectos"><Fragment set:html={svg('film')} /><b>Portafolio</b></a>
@@ -105,7 +109,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
           </ul>
         </div>
       </div>
-    </div>
+    </div>}
   </nav>
 </dialog>
 

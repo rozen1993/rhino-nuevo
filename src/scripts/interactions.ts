@@ -46,13 +46,10 @@ eventButtons.forEach(button => button.addEventListener('click', () => {
 
 let opener: HTMLElement | null = null;
 const videoDialog = document.querySelector<HTMLDialogElement>('#video-dialog');
-const videoLoad = document.querySelector<HTMLButtonElement>('#video-load');
-const videoPoster = document.querySelector<HTMLImageElement>('#video-poster');
-let selectedVideo = '';
+const videoStage = videoDialog?.querySelector<HTMLElement>('.vd-stage');
+// Al cerrar se quita el reproductor: el video deja de sonar.
 function resetPlayer() {
-  videoDialog?.querySelector('iframe')?.remove();
-  if (videoPoster) videoPoster.hidden = false;
-  if (videoLoad) videoLoad.hidden = false;
+  videoStage?.replaceChildren();
 }
 function openDialog(dialog: HTMLDialogElement, trigger: HTMLElement) {
   opener = trigger.getAttribute('aria-hidden') === 'true'
@@ -84,6 +81,8 @@ document.querySelectorAll<HTMLDialogElement>('dialog:not(.site-menu)').forEach(d
   });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
+    // El reproductor ocupa toda la pantalla: cualquier clic fuera del video lo cierra, como en la web antigua.
+    if (dialog.classList.contains('video-dialog')) { dialog.close(); return; }
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
       event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
@@ -94,53 +93,26 @@ document.querySelectorAll<HTMLDialogElement>('dialog:not(.site-menu)').forEach(d
     opener?.focus();
   });
 });
-document.querySelectorAll<HTMLElement>('[data-pending]').forEach(button => {
-  button.addEventListener('click', () => {
-    const dialog = document.querySelector<HTMLDialogElement>('#route-dialog');
-    const title = dialog?.querySelector('#route-title');
-    const description = dialog?.querySelector('#route-description');
-    const contact = dialog?.querySelector<HTMLAnchorElement>('#route-contact');
-    if (!dialog || !title || !description || !contact) return;
-    const label = button.dataset.pending ?? button.textContent?.trim() ?? 'este servicio';
-    title.textContent = label;
-    description.textContent = 'Página de detalle en preparación.';
-    contact.href = 'https://wa.me/51965683542?text=' + encodeURIComponent('Hola Rhino, quiero consultar sobre ' + label + '.');
-    openDialog(dialog, button);
-  });
-});
+// Portafolio (30-11-2026, como la web antigua): el video se abre dentro de la página y empieza a reproducirse.
+// Sin JavaScript, o con Ctrl/⌘ o clic central, el enlace abre el video en YouTube.
 document.querySelectorAll<HTMLAnchorElement>('[data-video]').forEach(link => {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const item = window.rhinoCases?.find(entry => entry.id === link.dataset.video);
     const title = videoDialog?.querySelector('#video-title');
-    const description = videoDialog?.querySelector('#video-description');
-    const videoLink = videoDialog?.querySelector<HTMLAnchorElement>('#video-link');
-    // Without the optional player, the real YouTube link remains functional.
-    if (!item || !videoDialog || !videoLoad || !videoPoster || !title || !description || !videoLink) return;
+    if (!item || !videoDialog || !videoStage || !title) return;
     event.preventDefault();
     resetPlayer();
-    selectedVideo = item.video;
     title.textContent = item.title;
-    description.textContent = item.context;
-    videoPoster.src = '/media/' + item.id + '-1280.webp';
-    videoPoster.alt = 'Fotograma de ' + item.title;
-    videoLink.href = 'https://www.youtube.com/watch?v=' + item.video;
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + item.video + '?autoplay=1&rel=0&playsinline=1';
+    frame.title = 'Video: ' + item.title;
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    videoStage.append(frame);
     openDialog(videoDialog, link);
   });
-});
-videoLoad?.addEventListener('click', () => {
-  const stage = videoDialog?.querySelector('.video-stage');
-  if (!videoDialog || !videoPoster || !videoLoad || !selectedVideo || !stage) return;
-  const frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + selectedVideo + '?rel=0';
-  frame.title = videoDialog.querySelector('#video-title')?.textContent ?? 'Video del portafolio';
-  frame.allow = 'encrypted-media; fullscreen; picture-in-picture';
-  frame.allowFullscreen = true;
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  videoPoster.hidden = true;
-  videoLoad.hidden = true;
-  stage.append(frame);
-  frame.focus();
 });
 
 function alignDecorations() {

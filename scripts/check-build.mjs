@@ -45,4 +45,24 @@ assert(existsSync('dist/Brochure.pdf')&&readFileSync('dist/Brochure.pdf').subarr
 const sources=[...html.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)].map(x=>x[1]);
 for(const source of sources)assert(existsSync('dist'+source),`Recurso ausente ${source}`);
 assert(home.metadatos.title.valor.length<=60&&home.metadatos.description.valor.length<=155);
-console.log(`Build verificado: P01, 404 y ${interior.length} páginas interiores;`+'  noindex de preview, sin duplicados en el head, iconos e imagen social, encabezados limpios, recursos locales y sin tracking.');
+// Imágenes (30-11-2026): width/height con la proporción real del archivo y cada descriptor «w» del srcset igual a su ancho real.
+const {dims}=await import('../src/lib/dims.mjs');
+const attr=(tag,name)=>tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+let imgs=0;
+for(const file of readdirSync('dist',{recursive:true}).map(String).filter(f=>f.endsWith('.html'))){
+  const doc=readFileSync('dist/'+file,'utf8');
+  for(const tag of doc.match(/<img\b[^>]*>|<link rel="preload" as="image"[^>]*>/g)??[]){
+    const src=attr(tag,'src');
+    if(tag.startsWith('<img')&&src?.startsWith('/media/')){
+      imgs++;
+      const w=+attr(tag,'width'),h=+attr(tag,'height'),real=dims(src);
+      assert(w&&h,`${file}: ${src} sin width/height`);
+      assert(Math.abs(w/h-real.width/real.height)<0.01,`${file}: ${src} declara ${w}×${h} y mide ${real.width}×${real.height}`);
+    }
+    for(const part of (attr(tag,'srcset')??attr(tag,'imagesrcset')??'').split(',').map(x=>x.trim()).filter(Boolean)){
+      const [url,desc]=part.split(/\s+/);
+      if(url.startsWith('/media/')&&desc?.endsWith('w'))assert.equal(+desc.slice(0,-1),dims(url).width,`${file}: ${url} anunciado como ${desc}`);
+    }
+  }
+}
+console.log(`Build verificado: P01, 404 y ${interior.length} páginas interiores;`+`  noindex de preview, sin duplicados en el head, iconos e imagen social, encabezados limpios, recursos locales, sin tracking y ${imgs} imágenes con dimensiones y srcset reales.`);

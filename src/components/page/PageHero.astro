@@ -1,4 +1,5 @@
 ---
+import { dims, srcsetOf } from '../../lib/dims.mjs';
 // Cabecera «visor de cámara»: la imagen de la página en un visor (esquinas, REC, código de tiempo)
 // y el H1 en un rótulo de pie de pantalla, como los de los videos de eventos.
 import Breadcrumbs from '../Breadcrumbs.astro';
@@ -11,9 +12,9 @@ const mailHref = 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURICompon
   <div class="wrapx"><Breadcrumbs page={page} /></div>
   <figure class="vf wrapx">
     {hero && <img src={`/media/${hero.image}-1280.webp`}
-      srcset={`/media/${hero.image}-640.webp 640w, /media/${hero.image}-1280.webp 1280w`}
+      srcset={srcsetOf([`/media/${hero.image}-640.webp`, `/media/${hero.image}-1280.webp`])}
       sizes="(max-width: 1240px) calc(100vw - 40px), 1180px"
-      width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" decoding="async" />}
+      {...dims(`/media/${hero.image}-1280.webp`)} alt={hero.alt} fetchpriority="high" decoding="async" />}
     <span class="vf-corner c1" aria-hidden="true"></span><span class="vf-corner c2" aria-hidden="true"></span>
     <span class="vf-corner c3" aria-hidden="true"></span><span class="vf-corner c4" aria-hidden="true"></span>
     <span class="vf-rec mono" aria-hidden="true"><i></i>REC</span>

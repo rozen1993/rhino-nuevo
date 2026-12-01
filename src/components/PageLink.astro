@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import { getPage } from '../lib/seo.mjs';
+import { getPage, getBuildConfig } from '../lib/seo.mjs';
+import { isLinkable } from '../lib/content.mjs';
 
 type Props = Omit<HTMLAttributes<'a'>, 'href'> & {
   pageId: string;
@@ -18,16 +19,16 @@ if (page.type !== 'html') {
 const available = page.implemented && typeof page.path === 'string';
 // Desde el 23-11-2026 las páginas sin construir tienen su dirección «en construcción» ([...slug].astro):
 // se enlazan siempre por su ruta, nunca a una sección de la home. Gracias (P34) no se enlaza.
-const href = typeof page.path === 'string' && page.id !== 'P34' ? page.path : fallbackHref;
+// Opción A (30-11-2026): en producción, una página que no se publica solo puede sustituirse por su fallbackHref.
+const linkable = getBuildConfig().target !== 'production' || isLinkable(page);
+const href = linkable && typeof page.path === 'string' && page.id !== 'P34' ? page.path : fallbackHref;
 const text = label ?? page.h1 ?? page.title;
 const hasContent = Astro.slots.has('default');
+// 30-11-2026: sin destino real no se pinta nada clicable (antes abría un diálogo «Página en preparación»).
+if (!href) throw new Error(`PageLink sin destino para ${pageId}: indica fallbackHref`);
+// Opción A (30-11-2026): en producción nunca se enlaza una página que no se publica; quien llama debe filtrarla antes.
+if (!linkable && !fallbackHref) throw new Error(`PageLink a una página que no se publica en producción: ${pageId}`);
 ---
-{href ? (
-  <a {...attributes} href={href} aria-current={available && Astro.url.pathname === page.path ? 'page' : undefined}>
-    {hasContent ? <slot/> : text}
-  </a>
-) : (
-  <button {...attributes} type="button" data-pending={text} data-path={page.path}>
-    {hasContent ? <slot/> : text}
-  </button>
-)}
+<a {...attributes} href={href} aria-current={available && Astro.url.pathname === page.path ? 'page' : undefined}>
+  {hasContent ? <slot/> : text}
+</a>

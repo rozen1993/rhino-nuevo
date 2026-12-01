@@ -12,10 +12,11 @@ interface Props {
   pending?: boolean;
   /** Cabecera a pantalla completa (show y páginas v4 con «hero»): la navegación va encima de la escena */
   fullHero?: boolean;
+  heroPreload?: { srcset: string; sizes: string };
 }
-const { pageId, service, pending, fullHero } = Astro.props;
+const { pageId, service, pending, fullHero, heroPreload } = Astro.props;
 ---
-<Base pageId={pageId} service={service} pending={pending}>
+<Base pageId={pageId} service={service} pending={pending} heroPreload={pending ? undefined : heroPreload}>
   {(pageId === 'P19' || fullHero) && !pending ? <div class="theater-navigation"><Header /></div> : <div class="interior-masthead color-field">
     <Atmosphere seed={53} />
     <ParticleField id="rhino-interior-particles" label="la cabecera" />

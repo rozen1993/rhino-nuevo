@@ -1,13 +1,14 @@
 ---
 // Enlazado interno de la ficha F6 (relatedIds) como etiquetas tipo rótulo. Contacto se omite: la página cierra con su consulta.
 import Icon from '../Icon.astro';
+import { isLinkable } from '../../lib/content.mjs';
 import PageLink from '../PageLink.astro';
 import { getPage, getShortName } from '../../lib/seo.mjs';
 const { page } = Astro.props;
 type Entry = ReturnType<typeof getPage>;
 const CASES = new Set(['P28', 'P29', 'P30', 'P31']);
 const related = (page.relatedIds ?? []).map((id: string) => getPage(id))
-  .filter((entry: Entry) => entry.type === 'html' && entry.id !== 'P33' && entry.id !== page.id);
+  .filter((entry: Entry) => entry.type === 'html' && entry.id !== 'P33' && entry.id !== page.id && isLinkable(entry));
 const groups = [
   { title: 'Servicios relacionados', items: related.filter((entry: Entry) => !CASES.has(entry.id)) },
   { title: 'Proyectos relacionados', items: related.filter((entry: Entry) => CASES.has(entry.id)) },

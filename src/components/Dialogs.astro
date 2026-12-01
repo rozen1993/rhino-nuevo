@@ -2,27 +2,14 @@
 import cases from '../data/cases.json';
 import Icon from './Icon.astro';
 ---
-<dialog id="route-dialog" aria-labelledby="route-title">
-  <button class="dialog-close" aria-label="Cerrar"><Icon name="close"/></button>
-  <p class="dialog-kicker">Propuesta local</p>
-  <h2 id="route-title">Página en preparación</h2>
-  <p id="route-description"></p>
-  <p>Esta página todavía no forma parte de la propuesta. Mientras preparamos el detalle, puedes consultarnos sobre este servicio.</p>
-  <a class="dark-action" id="route-contact" href="https://wa.me/51965683542" target="_blank" rel="noopener noreferrer">
-    Consultar por WhatsApp <Icon/>
-  </a>
-</dialog>
-<dialog id="video-dialog" aria-labelledby="video-title">
-  <button class="dialog-close" aria-label="Cerrar"><Icon name="close"/></button>
-  <h2 id="video-title">Video del portafolio</h2>
-  <div class="video-stage">
-    <img id="video-poster" src="/media/tasting-1280.webp" loading="lazy" width="1280" height="720" alt=""/>
-    <button class="video-load" id="video-load">Cargar video de YouTube</button>
+{/* Reproductor del portafolio (30-11-2026, igual que la web antigua): al pulsar un proyecto se oscurece la página y el video
+    de YouTube se abre dentro, reproduciéndose. Se cierra con la ✕, con Esc o pulsando fuera del video. */}
+<dialog id="video-dialog" class="video-dialog" aria-labelledby="video-title">
+  <div class="vd-box">
+    <button class="dialog-close vd-close" aria-label="Cerrar video"><Icon name="close"/></button>
+    <h2 id="video-title" class="sr-only">Video del portafolio</h2>
+    <div class="vd-stage"></div>
   </div>
-  <p id="video-description"></p>
-  <a id="video-link" class="dark-action" href="https://www.youtube.com/watch?v=jGBn4_dsxNA" target="_blank" rel="noopener noreferrer">
-    Abrir en YouTube <Icon/>
-  </a>
-  <p class="small-note">Al cargar el reproductor te conectas con YouTube. Si el video no está disponible aquí, ábrelo en YouTube.</p>
 </dialog>
-<script define:vars={{cases}}>window.rhinoCases = cases;</script>
+{/* Solo los campos que usa el reproductor (30-11-2026): las referencias internas de cases.json no se publican. */}
+<script define:vars={{cases: cases.map(({ id, title, context, video }) => ({ id, title, context, video }))}}>window.rhinoCases = cases;</script>

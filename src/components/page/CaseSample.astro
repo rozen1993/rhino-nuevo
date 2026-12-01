@@ -1,4 +1,5 @@
 ---
+import { dims } from '../../lib/dims.mjs';
 // Muestra del portafolio como reproductor: el primer caso en grande con rótulo y barra de avance,
 // los demás a su lado. Los enlaces abren el diálogo de video (data-video) o YouTube sin JavaScript.
 import cases from '../../data/cases.json';
@@ -17,7 +18,7 @@ const [main, ...rest] = items;
 <div class="player">
   <figure class="player-main">
     <a href={yt(main.video)} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" class="player-frame" data-video={main.id}>
-      <img src={image(main.id)} width="1280" height="720" loading="lazy" alt="" />
+      <img src={image(main.id)} {...dims(image(main.id))} loading="lazy" alt="" />
       <span class="play"><Icon name="play" size={28} /></span>
       <span class="lt lt-small lt-player"><span class="lt-main">{main.title}</span><span class="lt-sub">Proyecto del portafolio</span></span>
     </a>
@@ -28,7 +29,7 @@ const [main, ...rest] = items;
     <a href={yt(main.video)} target="_blank" rel="noopener noreferrer" class="lnk" data-video={main.id} aria-label={'Ver video de ' + main.title}>Ver video <Icon size={18} /></a>
     {rest.map((item: Case) => <figure class="player-more">
       <a href={yt(item.video)} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" class="player-frame" data-video={item.id}>
-        <img src={image(item.id)} width="1280" height="720" loading="lazy" alt="" />
+        <img src={image(item.id)} {...dims(image(item.id))} loading="lazy" alt="" />
         <span class="play small"><Icon name="play" size={22} /></span>
       </a>
       <figcaption><a href={yt(item.video)} target="_blank" rel="noopener noreferrer" data-video={item.id} aria-label={'Ver video de ' + item.title}><b>{item.title}</b></a> · {item.context}</figcaption>

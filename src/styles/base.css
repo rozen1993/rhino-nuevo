@@ -94,10 +94,19 @@ dialog h2 { margin-bottom: 18px; padding-right: 28px; font-size: 28px; }
 dialog p { margin-bottom: 18px; }
 .dialog-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #f2f1f3; }
 .dialog-kicker { color: #9b0058; font-size: 14px; font-weight: 700; }
-.video-stage { position: relative; aspect-ratio: 16/9; background: #151820; margin-bottom: 18px; }
-.video-stage img, .video-stage iframe { width: 100%; height: 100%; object-fit: cover; border: 0; }
-.video-load { position: absolute; inset: auto 20px 20px; margin: auto; width: fit-content; background: #fff; color: var(--dark); padding: 12px 20px; border-radius: 30px; font-weight: 700; }
-.video-load:hover { background: #f4e4ef; }
+/* Reproductor del portafolio (30-11-2026): como el de la web antigua, fondo negro al 90 %, video de hasta 1000 px con
+   esquinas redondeadas y la ✕ encima, a la derecha. Pulsar fuera del video lo cierra. */
+dialog.video-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border-radius: 0;
+  background: rgba(0, 0, 0, .9); box-shadow: none; overflow: hidden; display: none; place-items: center; }
+dialog.video-dialog[open] { display: grid; }
+dialog.video-dialog::backdrop { background: transparent; }
+.vd-box { position: relative; width: min(1000px, 100%, calc((100dvh - 120px) * 16 / 9)); }
+.vd-stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.vd-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vd-close.dialog-close { top: -54px; right: 0; background: transparent; color: #fff; }
+.vd-close.dialog-close:hover { background: #ffffff1f; }
+.vd-close.dialog-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 650px) { dialog.video-dialog { padding: 10px; } .vd-stage { border-radius: 8px; } .vd-close.dialog-close { top: -48px; } }
 .dialog-open { overflow: hidden; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) {

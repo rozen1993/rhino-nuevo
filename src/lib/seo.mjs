@@ -213,7 +213,8 @@ export function renderSitemap(options = {}) {
 export function renderRobots(options = {}) {
   const config = resolveConfig(options);
   const hasUrls = getSitemapPages(config).length > 0;
-  return '# La exclusión de previews se sirve mediante noindex legible.\nUser-agent: *\nAllow: /\n' +
+  // El comentario sobre previews solo se emite fuera de producción (30-11-2026).
+  return (config.target === 'production' ? '' : '# La exclusión de previews se sirve mediante noindex legible.\n') + 'User-agent: *\nAllow: /\n' +
     (hasUrls ? `Sitemap: ${config.origin}/sitemap.xml\n` : '');
 }
 

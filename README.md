@@ -20,7 +20,7 @@ npx astro preview --host 127.0.0.1 --port 4400   # http://127.0.0.1:4400
 
 ## Qué incluye este avance
 
-Actualizado el 27-11-2026.
+Actualizado el 01-12-2026.
 
 - **Home** (`/`). La sección «Servicios para tu proyecto» muestra tres escenas vivas: Cobertura, Streaming y Catering, cada una con su foto y su efecto animado. El panel elegido se abre como escena.
 - **18 páginas de servicios con el diseño «escena»:** cada una abre con una cabecera a pantalla completa con animación propia sobre la foto, como luces, haces, pantallas LED, vapor, flashes, ondas de sonido, confeti o formas de motion graphics. Cada una tiene además al menos un bloque animado propio de su servicio:
@@ -47,7 +47,11 @@ Actualizado el 27-11-2026.
 - **Barra fija de redes** (WhatsApp, Facebook, Instagram) en el borde derecho.
 - **Cortina de marca** al pasar de una página a otra. No bloquea el scroll.
 - **Movimiento reducido:** si el sistema pide reducir el movimiento, todo se ve quieto y completo. Las animaciones se detienen fuera de pantalla.
-- **Páginas «en construcción»:** portafolio, nosotros, contacto, política de privacidad y algunos servicios muestran un aviso hasta que estén listas.
+- **Portafolio de la home:** seis proyectos en mosaico de tres columnas, entre ellos Kusi Warma (Redinter) y Perspectivas 2025 (Gestión). Al pulsar play, el video se abre dentro de la página (YouTube sin cookies) y se cierra con la X, Escape o un clic fuera.
+- **Nosotros:** versión sin nombres ni rostros, con una tira de cinco planos que enlaza a cada línea de servicio.
+- **Contacto:** horario, teléfono, WhatsApp y correo de Rhino. El formulario solo aparece cuando se publique la Política de privacidad.
+- **Páginas que se publican (opción A):** en un build de producción solo se generan y enlazan las páginas aprobadas; las demás (Pantallas LED, Fiesta de fin de año, Portafolio y casos, Privacidad) no existen ni se enlazan. En esta versión de revisión siguen visibles con el aviso «en construcción».
+- **Vercel:** `vercel.json` con las redirecciones de `/index.html` y `/show.html`, y la función `api/consulta.js`, preparada para enviar el formulario a info@ (necesita las variables `RHINO_SMTP_*`; sin ellas no envía nada).
 
 ## Avisos para revisar
 
@@ -55,13 +59,10 @@ Actualizado el 27-11-2026.
   - Las fotos de cabecera y de los bloques son **ilustraciones creadas con IA**, sin rostros reconocibles ni textos.
   - Sirven para el diseño y se sustituirán por fotos propias antes del lanzamiento.
   - No representan eventos, clientes ni instalaciones reales de Rhino.
-- **Contenido temporal de maqueta en «Animación y motion graphics» y «Estudio fotográfico»:**
-  - Qué es: las modalidades de sesión, las fotos del espacio y las animaciones de ejemplo son provisionales y están rotuladas en la página.
-  - Dónde está: se identifica en `src/data/paginas-extra.json` (`temporal`).
-  - Protección: mientras exista, esas páginas no se pueden aprobar para publicar, y en un build de producción salen «en construcción».
-- **Proyectos y logos de clientes:** proceden de la web actual. Para mostrarlos como casos hace falta confirmar el permiso de cada cliente.
+- **Contenido aprobado por Rhino** (30-11-2026): Nosotros, Contacto, Estudio fotográfico, Animación, Fotos corporativas y Desarrollo web. Está en `src/data/paginas-extra.json` (`contenido`). Si alguna vez se marca una página como `temporal`, no se puede aprobar para publicar.
+- **Proyectos y logos de clientes:** permisos confirmados por Rhino el 01-12-2026.
 - **Datos pendientes:**
-  - siguen sin confirmar los precios, las capacidades, la dirección del estudio, los horarios, los enlaces de Facebook e Instagram y algunos textos;
+  - siguen sin confirmar los precios, las capacidades, los enlaces de Facebook e Instagram y algunos textos;
   - por eso hay secciones que todavía no aparecen.
 
 ## Estructura

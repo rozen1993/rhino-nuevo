@@ -63,20 +63,19 @@ html:not(.js) .panel-title { writing-mode: horizontal-tb; transform: none; margi
 .project-col { display: flex; flex-direction: column; gap: 60px; min-width: 0; }
 .project-col-1 { padding-top: 100px; }
 .project-col-2 { padding-top: 35px; }
+.project-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
+.project-col-3 { padding-top: 70px; }
 .project { min-width: 0; }
 /* Numeración original: gris, 100 px, medio oculta detrás de la foto. Con el cursor (o el foco) toma el degradado de la marca. */
 .project-number { position: relative; z-index: 0; display: block; width: fit-content; padding-right: 4px; font-family: var(--display); font-size: 100px; line-height: 1; font-weight: 800; color: #958f9b; margin-left: 12px; margin-bottom: -24px; background: var(--accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: currentColor; transition: color .3s ease, -webkit-text-fill-color .3s ease; }
-.project:not(.project-pending):hover .project-number,
-.project:not(.project-pending):focus-within .project-number { color: transparent; -webkit-text-fill-color: transparent; }
+.project:hover .project-number,
+.project:focus-within .project-number { color: transparent; -webkit-text-fill-color: transparent; }
 .project-photo { position: relative; z-index: 1; display: block; aspect-ratio: 4/5; width: 100%; background: #e4e0e8; overflow: hidden; box-shadow: 0 18px 25px #17132218; }
 .project-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--crop, 50%) center; }
 .project-play { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #c80063; }
 .project h3 { font-size: 21px; margin-top: 23px; line-height: 1.4; }
 .project p { font-size: 16px; line-height: 1.65; color: #3f3f46; margin-top: 12px; }
 .project .inline-action { margin-top: 10px; }
-.project-pending .project-photo { display: grid; place-items: center; background: repeating-linear-gradient(135deg, #f6f3f8 0 14px, #efeaf3 14px 28px); border: 2px dashed #c9bfd3; box-shadow: none; }
-.project-pending .project-photo span { font: 600 15px/1.5 var(--display); color: #7d7289; text-align: center; padding: 20px; }
-.project-pending h3, .project-pending p { color: #8a8294; }
 .project-bottom { display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 80px; }
 .consultation { padding-block: 40px 110px; text-align: center; }
 .consultation h2 { font-size: 46px; }
