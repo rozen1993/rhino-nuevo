@@ -18,12 +18,20 @@ import '../../styles/escena.css';
 
 const { page, content, layout } = Astro.props;
 const IC = ICONS as Record<string, string>;
-const { intro, cta, sections, closing, extra } = content;
+const { intro, closing, extra } = content;
 const waText = extra.whatsapp ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
 const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
+// Contacto sin formulario (01-12-2026, auditoría final con Claudex): mientras la Política de privacidad (P35) no se publique,
+// el formulario no sale (opción A) y los textos que hablaban de él se sustituyen por los de la maqueta («sinFormulario»):
+// botón principal a WhatsApp y explicaciones para escribir por los canales. Al publicar P35 vuelve todo solo.
+const sinForm = layout.sinFormulario && !isLinkable('P35') ? layout.sinFormulario : null;
+const cta: string = sinForm?.cta ?? content.cta;
+const sections = sinForm?.sections
+  ? content.sections.map((s: any, i: number) => (sinForm.sections[String(i)] ? { ...s, ...sinForm.sections[String(i)] } : s))
+  : content.sections;
 const mail = 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURIComponent(`Consulta: ${page.h1}`);
 // Destino del botón principal: WhatsApp salvo que la maqueta indique otro (Contacto lleva al formulario de la misma página).
-const ctaHref = layout.ctaHref ?? wa;
+const ctaHref = sinForm ? wa : (layout.ctaHref ?? wa);
 const ctaExt = ctaHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const [lead, ...restParts] = intro.split('. ');
 const rest = restParts.join('. ');
