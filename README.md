@@ -44,7 +44,7 @@ Actualizado el 01-12-2026.
   - **estudio fotográfico** (nueva): selector de sesiones con flash y hoja de contactos.
 - **Show infantil navideño:** telón animado.
 - **Menú orbital:** al pulsar «Servicios» o «Portafolio», esa opción pasa al centro y la rodean sus páginas.
-- **Barra fija de redes** (WhatsApp, Facebook, Instagram) en el borde derecho.
+- **Barra fija de redes** (WhatsApp, Facebook, Instagram) en el borde derecho, con las cuentas reales de Rhino.
 - **Cortina de marca** al pasar de una página a otra. No bloquea el scroll.
 - **Movimiento reducido:** si el sistema pide reducir el movimiento, todo se ve quieto y completo. Las animaciones se detienen fuera de pantalla.
 - **Portafolio de la home:** seis proyectos en mosaico de tres columnas, entre ellos Kusi Warma (Redinter) y Perspectivas 2025 (Gestión). Al pulsar play, el video se abre dentro de la página (YouTube sin cookies) y se cierra con la X, Escape o un clic fuera.
@@ -62,7 +62,7 @@ Actualizado el 01-12-2026.
 - **Contenido aprobado por Rhino** (30-11-2026): Nosotros, Contacto, Estudio fotográfico, Animación, Fotos corporativas y Desarrollo web. Está en `src/data/paginas-extra.json` (`contenido`). Si alguna vez se marca una página como `temporal`, no se puede aprobar para publicar.
 - **Proyectos y logos de clientes:** permisos confirmados por Rhino el 01-12-2026.
 - **Datos pendientes:**
-  - siguen sin confirmar los precios, las capacidades, los enlaces de Facebook e Instagram y algunos textos;
+  - siguen sin confirmar los precios, las capacidades y algunos textos;
   - por eso hay secciones que todavía no aparecen.
 
 ## Estructura
