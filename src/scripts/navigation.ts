@@ -77,7 +77,8 @@ function layout() {
   const inner = sub.filter(li => li.dataset.ring === 'inner'), outer = sub.filter(li => li.dataset.ring === 'outer'), port = sub.filter(li => li.dataset.ring === 'port');
   inner.forEach((li, i) => place(li, -90 + i * 360 / inner.length, 222, 168));
   outer.forEach((li, i) => place(li, -75 + i * 360 / outer.length, 440, 292));
-  port.forEach((li, i) => place(li, -45 + i * 90, 256, 205));
+  // Reparto uniforme empezando media separación a la derecha de las 12 (con 4 quedaban en diagonal; 01-12-2026: son 6).
+  port.forEach((li, i) => place(li, -90 + (i + .5) * 360 / port.length, 256, 205));
 }
 
 function show(key: Level) {

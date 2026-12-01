@@ -7,6 +7,7 @@
 import { pages, getPage, getShortName } from '../lib/seo.mjs';
 import { getPageContent, isAvailable, isLinkable } from '../lib/content.mjs';
 import { ICONS, iconFor } from '../lib/iconos.mjs';
+import caseData from '../data/cases.json';
 
 const IC: Record<string, string> = {
   ...(ICONS as Record<string, string>),
@@ -27,9 +28,13 @@ const GROUPS = [
   { key: 'imagenes', title: 'Imágenes', ring: 'outer' },
   { key: 'digital', title: 'Contenido digital y web', ring: 'outer' },
 ].map(g => ({ ...g, items: kids.filter(k => k.group === g.key) }));
-const CASE_IMG: Record<string, string> = { P28: 'redinter', P29: 'tasting', P30: 'bloom', P31: 'adidas' };
-const cases = pages.filter((p: any) => p.parentId === 'P27' && p.type === 'html' && isLinkable(p))
-  .map((p: any) => ({ id: p.id, label: getShortName(p), href: p.path, img: CASE_IMG[p.id], soon: !isAvailable(p) }));
+// Portafolio (01-12-2026, pedido del dueño: «ahora son 6»): los mismos seis proyectos y en el mismo orden que la home
+// (cases.json). Cada uno abre su video dentro de la página, como en la home; sin JavaScript, el enlace lleva a YouTube.
+// Miniaturas cuadradas propias (menu-*.webp), sin subtítulos ni bandas negras.
+const CASE_PAGE: Record<string, string> = { redinter: 'P28', tasting: 'P29', bloom: 'P30', adidas: 'P31' };
+const CASE_LABEL: Record<string, string> = { kusiwarma: 'Kusi Warma', perspectivas: 'Perspectivas 2025' };
+const cases = caseData.map(c => ({ id: c.id, video: c.video, title: c.title,
+  label: CASE_LABEL[c.id] ?? (CASE_PAGE[c.id] ? getShortName(getPage(CASE_PAGE[c.id])) : c.title.split(' · ')[0]) }));
 const page = (id: string) => getPage(id);
 // Temporada (pedido del dueño, 25-11-2026): en noviembre y diciembre, el hueco de Pantallas LED (P11) lo ocupa el
 // Show navideño (P19). El cambio lo hace navigation.ts en el navegador según la fecha de Lima; sin JavaScript queda P11.
@@ -105,7 +110,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
           <p class="om-gtitle">Proyectos</p>
           <ul class="om-items">
             {cases.map(c => (
-              <li class="om-li" data-ring="port"><a class:list={['om-item photo', c.soon && 'soon-quiet']} href={c.href}><span class="om-ic"><img src={`/media/${c.img}-480.webp`} width="480" height="270" alt="" loading="lazy" decoding="async" /></span><span class="om-lb">{c.label}</span></a></li>))}
+              <li class="om-li" data-ring="port"><a class="om-item photo" href={'https://www.youtube.com/watch?v=' + c.video} target="_blank" rel="noopener noreferrer" data-video={c.id} aria-label={'Ver video de ' + c.title}><span class="om-ic"><img src={`/media/menu-${c.id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /></span><span class="om-lb">{c.label}</span></a></li>))}
           </ul>
         </div>
       </div>

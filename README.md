@@ -43,7 +43,7 @@ Actualizado el 01-12-2026.
   - **animación y motion graphics** (nueva): muestras animadas en vivo, editor de curvas y formatos;
   - **estudio fotográfico** (nueva): selector de sesiones con flash y hoja de contactos.
 - **Show infantil navideño:** telón animado.
-- **Menú orbital:** al pulsar «Servicios» o «Portafolio», esa opción pasa al centro y la rodean sus páginas.
+- **Menú orbital:** al pulsar «Servicios» o «Portafolio», esa opción pasa al centro y la rodean sus páginas. En Portafolio aparecen los seis proyectos de la home, y cada uno abre su video dentro de la página.
 - **Barra fija de redes** (WhatsApp, Facebook, Instagram) en el borde derecho, con las cuentas reales de Rhino.
 - **Cortina de marca** al pasar de una página a otra. No bloquea el scroll.
 - **Movimiento reducido:** si el sistema pide reducir el movimiento, todo se ve quieto y completo. Las animaciones se detienen fuera de pantalla.
