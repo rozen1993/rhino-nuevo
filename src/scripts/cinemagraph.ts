@@ -46,6 +46,13 @@ function fit(points: Edge): number[] {
   const D = det(M);
   return [0, 1, 2].map(k => det(M.map((row, i) => row.map((v, j) => (j === k ? r[i] : v)))) / D);
 }
+// Equipos modestos (01-12-2026, auditoría final: la animación bloqueaba el móvil ~1,3 s en el laboratorio): con pocos núcleos
+// o poca memoria, o con «ahorro de datos», se queda la foto fija. En móvil la escena se dibuja a 30 imágenes por segundo y
+// el polvo de luz a menor resolución; el movimiento es lento y no se nota la diferencia.
+const modesto = () => {
+  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  return (n.hardwareConcurrency ?? 8) <= 2 || (n.deviceMemory ?? 8) <= 2 || n.connection?.saveData === true;
+};
 const flicker = (t: number, seed: number) => (Math.sin(t * 1.7 + seed) + Math.sin(t * 2.9 + seed * 2.3) * .6 + Math.sin(t * 5.3 + seed * .7) * .3) / 1.9;
 
 export class Cinemagraph {
@@ -56,9 +63,10 @@ export class Cinemagraph {
   private dust!: HTMLCanvasElement; private dctx!: CanvasRenderingContext2D; private motes: Mote[] = [];
   private io?: IntersectionObserver; private ro?: ResizeObserver;
   private onVis = () => this.sync();
+  private small = false; private lastDraw = 0;
 
   constructor(private root: HTMLElement, private cfg: CinemaConfig) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || modesto()) return;
     try { this.build(); } catch (e) { this.box?.remove(); this.box = undefined; console.warn('[cinemagraph] se queda la foto fija:', e); }
   }
   get running() { return !!this.box; }
@@ -70,6 +78,11 @@ export class Cinemagraph {
     const canvas = document.createElement('canvas'); canvas.className = 'cg-gl'; box.append(canvas);
     const gl = canvas.getContext('webgl', { premultipliedAlpha: false, antialias: false, alpha: false });
     if (!gl) throw new Error('sin WebGL');
+    // Sin tarjeta gráfica real (render por software: SwiftShader, llvmpipe…) cada imagen se calcula en el procesador y la
+    // página deja de responder: se queda la foto fija.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|software|basic render/i.test(renderer)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); throw new Error('render por software'); }
     this.box = box; this.canvas = canvas; this.gl = gl;
     // Compilación del sombreador. Se probó compilarlo en segundo plano (KHR_parallel_shader_compile) y cerraba el navegador
     // en algunas pruebas con NVIDIA + D3D11; con el arranque diferido de ShowTelon ya tarda solo unos milisegundos.
@@ -152,12 +165,13 @@ export class Cinemagraph {
   private layout() {
     if (!this.box) return;
     const c = this.cfg, W = this.root.clientWidth, H = this.root.clientHeight;
+    this.small = W < 760;
     const s = Math.max(W / c.w, H / c.h), bw = c.w * s, bh = c.h * s;
     Object.assign(this.box.style, { width: bw + 'px', height: bh + 'px', left: (W - bw) * c.pos[0] + 'px', top: (H - bh) * c.pos[1] + 'px' });
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const cw = Math.min(Math.round(bw * dpr), 2400);
     if (this.canvas.width !== cw) { this.canvas.width = cw; this.canvas.height = Math.round(cw * c.h / c.w); this.gl.viewport(0, 0, cw, this.canvas.height); }
-    const dw = Math.min(Math.round(bw * dpr), 1800);
+    const dw = Math.min(Math.round(bw * (this.small ? Math.min(dpr, 1.25) : dpr)), this.small ? 900 : 1800);
     if (this.dust.width !== dw) { this.dust.width = dw; this.dust.height = Math.round(dw * c.h / c.w); }
     if (this.ready && !this.raf) this.frame(this.last || performance.now());
   }
@@ -181,7 +195,12 @@ export class Cinemagraph {
   }
   private sync() {
     const run = this.ready && !this.paused && this.visible && !document.hidden;
-    if (run && !this.raf) { this.prev = 0; const loop = (n: number) => { this.frame(n); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
+    if (run && !this.raf) {
+      this.prev = 0;
+      // En móvil, una imagen de cada dos (≈30 por segundo): la mitad de trabajo para el procesador.
+      const loop = (n: number) => { if (!this.small || n - this.lastDraw >= 30) { this.lastDraw = n; this.frame(n); } this.raf = requestAnimationFrame(loop); };
+      this.raf = requestAnimationFrame(loop);
+    }
     if (!run && this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
   }
   pause(p: boolean) { this.paused = p; this.sync(); }
