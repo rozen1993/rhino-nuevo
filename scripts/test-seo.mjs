@@ -9,7 +9,10 @@ import {
 } from '../src/lib/seo.mjs';
 
 const origin = 'https://rhino.example'; // Test fixture, never a production decision.
-const clone = () => structuredClone(pages);
+// Las pruebas de reglas parten de un registro sin aprobaciones, para aprobar en cada una solo lo que necesitan.
+// Desde el 01-12-2026 el registro real lleva aprobada la tanda de lanzamiento (opción A); se comprueba aparte.
+const clone = () => structuredClone(pages).map(p => ({ ...p, publicationApproved: false }));
+const LAUNCH = ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P19', 'P21', 'P22', 'P23', 'P24', 'P32', 'P33'];
 const approved = (entries, id) => Object.assign(getPage(id, entries), { implemented: true, publicationApproved: true });
 
 test('37 entries preserve exact F6 metadata and distinguish HTML/reserves/404/PDF', () => {
@@ -19,7 +22,8 @@ test('37 entries preserve exact F6 metadata and distinguish HTML/reserves/404/PD
   assert.equal(pages.filter(p => p.type === 'reserva').length, 2);
   assert.deepEqual(pages.filter(p => p.implemented).map(p => p.id),
     ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P19', 'P21', 'P22', 'P23', 'P24', 'P32', 'P33', 'P36']);
-  assert(pages.every(p => !p.publicationApproved));
+  // Tanda de lanzamiento aprobada por el dueño el 01-12-2026: las 24 páginas disponibles de la opción A, nada más.
+  assert.deepEqual(pages.filter(p => p.publicationApproved).map(p => p.id), LAUNCH);
   for (const page of pages) {
     const row = source.rows.find(row => row.id === page.id);
     assert.equal(page.path, row.url);
@@ -84,8 +88,9 @@ test('production indexes only built approved HTML and emits matching URLs and sc
   assert.deepEqual(seo.graph['@graph'].map(p => p['@type']), ['Organization', 'WebSite', 'WebPage']);
   assert.equal(seo.graph['@graph'][0].telephone, '+51965683542');
   assert(!JSON.stringify(seo.graph).match(/aggregateRating|Review|LocalBusiness|ProfessionalService|openingHours|address|price|VideoObject/));
-  assert.equal(getSeo(getPage('P01'), { origin, target: 'production' }).canonical, null);
-  assert.equal(getSitemapPages({ origin, target: 'production' }).length, 0);
+  // Con el registro real (tanda de lanzamiento), el sitemap de producción trae exactamente las 24 aprobadas.
+  assert.equal(getSeo(getPage('P01'), { origin, target: 'production' }).canonical, origin + '/');
+  assert.deepEqual(getSitemapPages({ origin, target: 'production' }).map(p => p.id), LAUNCH);
 });
 
 test('thanks, error, reserves and PDF cannot enter HTML sitemap/canonical by inheritance', () => {

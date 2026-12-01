@@ -1,6 +1,6 @@
 # Rhino Audiovisuales · nueva web (avance)
 
-Avance de la nueva web de Rhino Audiovisuales, hecho con [Astro](https://astro.build). Es una **versión de revisión**, todavía no publicada: todas las páginas llevan `noindex`, y el mapa del sitio sale vacío hasta decidir el dominio y el lanzamiento.
+Avance de la nueva web de Rhino Audiovisuales, hecho con [Astro](https://astro.build). Desde el 01-12-2026, Vercel compila la **versión de lanzamiento** (`vercel.json`) para el dominio `https://rhinoaudiovisuales.com`: 24 páginas indexables, sitemap y redirecciones de la web antigua. En local, `npm run build` genera la versión de revisión, con todo en `noindex` y las páginas pendientes «en construcción».
 
 ## Verla en tu computadora
 

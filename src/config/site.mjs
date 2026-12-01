@@ -3,8 +3,9 @@ export const site = Object.freeze({
   name: 'Rhino Audiovisuales',
   language: 'es-PE',
   locale: 'es_PE',
-  // F6 leaves www/non-www undecided. Set only after the owner's decision.
-  canonicalOrigin: null,
+  // Decisión del dueño (01-12-2026): dominio sin www. La web antigua ya redirigía www → sin www y Search Console tiene
+  // los clics en el host sin www. En Vercel, www redirige aquí.
+  canonicalOrigin: 'https://rhinoaudiovisuales.com',
   telephone: '+51965683542',
   whatsapp: '51965683542',
   email: 'info@rhinoaudiovisuales.com',

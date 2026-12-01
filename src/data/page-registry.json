@@ -8,7 +8,7 @@
     "description": "Conoce los servicios audiovisuales de Rhino Audiovisuales en Lima. Revisa las opciones para tu proyecto y solicita una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": null,
     "schemaCandidates": [
@@ -36,7 +36,7 @@
     "description": "Encuentra servicios audiovisuales, fotografía, eventos y soluciones digitales. Identifica tu necesidad y consulta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P01",
     "schemaCandidates": [
@@ -79,7 +79,7 @@
     "description": "Consulta servicios de producción audiovisual en Lima. Define el objetivo de tu video y solicita una propuesta de producción a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -105,7 +105,7 @@
     "description": "Consulta la producción de video corporativo en Lima. Explica el uso de tu proyecto y solicita a Rhino Audiovisuales una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -130,7 +130,7 @@
     "description": "Consulta cobertura audiovisual de eventos en Lima. Define fecha, lugar y necesidades de foto o video para solicitar una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -158,7 +158,7 @@
     "description": "Consulta streaming de eventos y producción de podcast en Lima. Describe tu emisión o episodio y solicita una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -182,7 +182,7 @@
     "description": "Consulta catering corporativo y coffee break en Lima. Comparte fecha, lugar y número de asistentes para solicitar una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -207,7 +207,7 @@
     "description": "Consulta organización de eventos corporativos en Lima. Define objetivos y necesidades para solicitar una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -235,7 +235,7 @@
     "description": "Consulta sesiones en el estudio fotográfico de Rhino Audiovisuales en Lima. Indica el tipo de sesión y consulta las modalidades disponibles.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -260,7 +260,7 @@
     "description": "Consulta fotografía y video de bodas en Lima. Comparte fecha y necesidades de cobertura para solicitar una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -309,7 +309,7 @@
     "description": "Consulta producción de spots publicitarios en Lima. Define mensaje y canales de uso para solicitar una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -335,7 +335,7 @@
     "description": "Consulta animación para empresas y motion graphics. Describe tu mensaje y las piezas que necesitas para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -359,7 +359,7 @@
     "description": "Consulta foto y video con drone en Lima. Describe el uso, ubicación y fecha de tu proyecto para evaluar una propuesta de registro aéreo.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -384,7 +384,7 @@
     "description": "Consulta fotografía y video inmobiliario en Lima. Describe el inmueble y las piezas que necesitas para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -408,7 +408,7 @@
     "description": "Consulta alquiler de proyector y sonido para eventos en Lima. Indica espacio, fecha y necesidades técnicas para solicitar una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -432,7 +432,7 @@
     "description": "Consulta activaciones BTL en Lima. Comparte objetivos y necesidades de ejecución para solicitar una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -457,7 +457,7 @@
     "description": "Consulta un maestro de ceremonias para eventos en Lima. Comparte formato, fecha y necesidades de conducción para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -481,7 +481,7 @@
     "description": "Consulta el show infantil navideño de Rhino Audiovisuales en Lima. Indica fecha, lugar y público para solicitar información y una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P01",
     "schemaCandidates": [
@@ -530,7 +530,7 @@
     "description": "Consulta fotografía publicitaria y de productos en Lima. Describe las imágenes que necesitas para solicitar una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -556,7 +556,7 @@
     "description": "Consulta fotos corporativas para equipos y perfiles profesionales en Lima. Explica tu necesidad y solicita una propuesta a Rhino Audiovisuales.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -581,7 +581,7 @@
     "description": "Consulta gestión de redes sociales con Rhino Audiovisuales. Define canales y necesidades de contenido para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -606,7 +606,7 @@
     "description": "Consulta diseño y desarrollo de páginas web con Rhino Audiovisuales. Describe los objetivos de tu sitio para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -781,7 +781,7 @@
     "description": "Conoce Rhino Audiovisuales y consulta sus servicios. Revisa la información del equipo y el trabajo documentado para tu proyecto.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P01",
     "schemaCandidates": [
@@ -804,7 +804,7 @@
     "description": "Contacta con Rhino Audiovisuales para consultar tu proyecto. Indica el servicio, fecha y necesidades para solicitar una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": false,
+    "publicationApproved": true,
     "indexable": true,
     "parentId": "P01",
     "schemaCandidates": [
