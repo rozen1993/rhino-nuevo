@@ -1,6 +1,9 @@
 import registry from '../data/page-registry.json' with { type: 'json' };
 import extras from '../data/paginas-extra.json' with { type: 'json' };
 import { site } from '../config/site.mjs';
+import redes from '../data/redes.json' with { type: 'json' };
+// Perfiles oficiales de Rhino (01-12-2026, dato del dueño): se declaran como sameAs de la organización.
+const sameAs = [redes.facebook?.url, redes.instagram?.url].filter(Boolean);
 
 export const pages = registry;
 const HTML_TYPES = new Set(['html', 'plantilla_404']);
@@ -148,6 +151,7 @@ function getGraph(page, canonical, breadcrumbs, options, entries) {
   const graph = [{
     '@type': 'Organization', '@id': orgId, name: site.name, url: `${origin}/`,
     logo: `${origin}${site.logo}`, telephone: site.telephone, email: site.email,
+    ...(sameAs.length ? { sameAs } : {}),
   }, {
     '@type': 'WebSite', '@id': webId, url: `${origin}/`, name: site.name, inLanguage: site.language,
     publisher: { '@id': orgId },

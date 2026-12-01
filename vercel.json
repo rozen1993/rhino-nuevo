@@ -4,12 +4,29 @@
   "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "rhino-model01.vercel.app"
+        }
+      ],
+      "destination": "https://rhinoaudiovisuales.com/$1",
+      "permanent": true
+    },
     { "source": "/index.html", "destination": "/", "statusCode": 301 },
     { "source": "/show.html", "destination": "/show-infantil-navideno/", "statusCode": 301 },
     { "source": "/video.html", "destination": "/servicios/produccion-audiovisual/", "statusCode": 301 },
     { "source": "/fotografia.html", "destination": "/servicios/fotografia/", "statusCode": 301 },
     { "source": "/marketing.html", "destination": "/servicios/marketing-digital/", "statusCode": 301 },
-    { "source": "/web.html", "destination": "/servicios/desarrollo-web/", "statusCode": 301 }
+    { "source": "/web.html", "destination": "/servicios/desarrollo-web/", "statusCode": 301 },
+    { "source": "/productora-audiovisual", "destination": "/", "statusCode": 301 },
+    { "source": "/productora-audiovisual/", "destination": "/", "statusCode": 301 },
+    { "source": "/fotografia-y-publicidad", "destination": "/servicios/fotografia/", "statusCode": 301 },
+    { "source": "/fotografia-y-publicidad/", "destination": "/servicios/fotografia/", "statusCode": 301 },
+    { "source": "/videos-institucionales", "destination": "/servicios/video-corporativo/", "statusCode": 301 },
+    { "source": "/videos-institucionales/", "destination": "/servicios/video-corporativo/", "statusCode": 301 }
   ],
   "headers": [
     {
