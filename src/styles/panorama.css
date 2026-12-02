@@ -88,38 +88,40 @@
   52% { background-size: 0 var(--lw); background-position: 0 100%; }
   100% { background-size: 100% var(--lw); background-position: 0 100%; }
 }
-.hb5-wall {
-  display: grid; width: 100%; max-width: 510px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-.hb5-row { overflow: hidden; padding: 10px 0 26px; }
-.hb5-row + .hb5-row { margin-top: -20px; }
+/* Cintas sin difuminado (02-12-2026, pedido del dueño; laboratorio ronda 6 con revisión de Codex). Con bordes nítidos, entre el final
+   de una tarjeta y el inicio de su copia hay 2·tarjeta + 3·hueco, y esa distancia supera la ventana visible: ninguna marca asoma dos
+   veces, ni siquiera un trozo. Escritorio: 180 + 24 → 432 px ≥ muro de 430 px. Sombra mínima: una sombra amplia, recortada por la
+   cinta, dibujaba un rectángulo oscuro. */
+.hb5-wall { display: grid; width: 100%; max-width: 430px; }
+.hb5-row { overflow: hidden; padding: 8px 0 14px; }
+.hb5-row + .hb5-row { margin-top: -6px; }
 .hb5-belt { display: flex; width: max-content; animation: hb5-belt 30s linear infinite; }
 .hb5-r .hb5-belt { animation-direction: reverse; }
-.hb5-l .hb5-belt { margin-left: -95px; }
+.hb5-l .hb5-belt { margin-left: -102px; }
 .hb5-row:hover .hb5-belt, .hero-b5:has([data-particles-state="paused"]) .hb5-belt { animation-play-state: paused; }
 .hb5-tile {
-  flex: none; display: grid; place-items: center; width: 170px; aspect-ratio: 16 / 10; margin-right: 20px;
-  background: #fff; border-radius: 18px; box-shadow: 0 12px 24px rgba(80, 0, 40, .18); transition: transform .25s;
+  flex: none; display: grid; place-items: center; width: 180px; aspect-ratio: 16 / 10; margin-right: 24px;
+  background: #fff; border-radius: 18px; box-shadow: 0 4px 10px rgba(80, 0, 40, .1); transition: transform .25s;
 }
 .hb5-tile img { width: auto; height: auto; max-width: 72%; max-height: 58%; object-fit: contain; }
 .hb5-tile:hover { transform: translateY(-4px); }
 @keyframes hb5-belt { to { transform: translateX(calc(-100% / 3)); } }
-@media (max-width: 1250px) and (min-width: 901px) { .hb5-wall { max-width: min(510px, calc(100% - 24px)); } }
+@media (max-width: 1250px) and (min-width: 901px) { .hb5-wall { max-width: min(430px, calc(100% - 24px)); } }
 @media (max-width: 900px) {
   .hero-b5 .hb5 { grid-template-columns: 1fr; gap: 30px; padding-top: 120px; }
   .hb5-wall { max-width: 380px; }
 }
 @media (max-width: 650px) {
   .hero.hero-panorama.hero-b5 { padding-bottom: 150px; }
-  .hero-b5 .hb5 { width: calc(100% - 40px); padding-top: 104px; }
+  .hero-b5 .hb5 { width: calc(100% - 40px); padding-top: 104px; row-gap: 40px; }
   .hero-b5 h1 { font-size: clamp(26px, 7.6vw, 32px); letter-spacing: .04em; line-height: 1.25; }
   .hero-b5 .panorama-lead { margin-top: 22px; font-size: 19px; line-height: 1.6; }
-  .hb5-acts { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .hb5-wall { width: auto; max-width: 370px; margin: 0 42px 0 -20px; }
-  .hb5-row { padding: 8px 0 20px; } .hb5-row + .hb5-row { margin-top: -16px; }
-  .hb5-tile { width: 124px; margin-right: 12px; border-radius: 13px; }
-  .hb5-l .hb5-belt { margin-left: -68px; }
+  .hb5-acts { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 26px; }
+  /* Móvil: la cinta empieza alineada con el texto y termina 12 px antes de la barra de redes (42 px); ventana = 100vw − 74 px.
+     Tarjeta ≥ (100vw − 100 px) / 2 con hueco de 12 px → 2·tarjeta + 36 ≥ 100vw − 64 > ventana. */
+  .hb5-wall { width: auto; max-width: none; margin: 0 34px 0 0; }
+  .hb5-tile { --tw: clamp(132px, calc((100vw - 100px) / 2), 275px); width: var(--tw); margin-right: 12px; border-radius: 13px; }
+  .hb5-l .hb5-belt { margin-left: calc((clamp(132px, calc((100vw - 100px) / 2), 275px) + 12px) / -2); }
 }
 /* Movimiento reducido: muro quieto de 3 × 2 con las seis marcas, sin copias ni difuminado. */
 @media (prefers-reduced-motion: reduce) {
@@ -129,4 +131,4 @@
   .hb5-tile[aria-hidden="true"] { display: none; }
   .hb5-lk:hover span, .hb5-lk:focus-visible span { animation: none; }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 650px) { .hb5-wall { margin-left: 0; } .hb5-wall .hb5-belt { gap: 9px; } }
+@media (prefers-reduced-motion: reduce) and (max-width: 650px) { .hb5-wall { margin: 0 42px 0 0; max-width: 370px; } .hb5-wall .hb5-belt { gap: 9px; } }
