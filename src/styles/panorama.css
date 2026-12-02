@@ -62,3 +62,71 @@
   .panorama-action { margin-top: 25px; font-size: 15px; }
   .hero-panorama .hero-motion-control[data-placement="hero"] { bottom: 92px; right: 20px; }
 }
+
+/* ---------- Cabecera de la home B5 «Muro afinado» + botones T3 sin flechas (02-12-2026, laboratorio rondas 4 y 5) ----------
+   Texto a la izquierda y muro de logos en dos cintas a la derecha. La legibilidad sale de la tipografía (bajada en negrita ≥ 19 px,
+   enlaces blancos de 19 px en negrita con halo oscuro local), sin tocar el degradado. Contraste medido letra por letra en el laboratorio. */
+.hero-b5 .hb5 {
+  display: grid; grid-template-columns: 50fr 50fr; gap: 56px; align-items: center; text-align: left;
+  width: min(1140px, calc(100% - 64px)); margin-inline: auto; padding-top: calc(var(--panorama-height) * .24 - 75px);
+}
+.hero-b5 h1 { white-space: normal; max-width: none; margin-inline: 0; font-size: clamp(34px, 3vw, 54px); line-height: 1.12; text-wrap: balance; }
+.hero-b5 .panorama-lead { max-width: 520px; margin: 18px 0 0; font-size: clamp(19px, 1.35vw, 24px); font-weight: 700; text-shadow: 0 1px 2px rgba(80, 0, 40, .28); }
+.hb5-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 30px; margin-top: 28px; }
+.hb5-lk {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: #fff; text-decoration: none;
+  font: 700 19px/1.2 'Rhino Proxima', Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  text-shadow: 0 0 2px rgba(50, 0, 25, .75), 0 1px 4px rgba(50, 0, 25, .6), 0 0 12px rgba(50, 0, 25, .4);
+}
+.hb5-lk span { --lw: 2px; padding-bottom: 9px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--lw) no-repeat; }
+.hb5-main span { --lw: 3px; }
+.hb5-lk:hover span, .hb5-lk:focus-visible span { animation: hb5-redraw .55s cubic-bezier(.6, 0, .2, 1); }
+.hb5-lk:focus-visible { outline: 3px solid #151820; outline-offset: 4px; box-shadow: 0 0 0 2px #fff; border-radius: 2px; }
+@keyframes hb5-redraw {
+  0% { background-size: 100% var(--lw); background-position: 100% 100%; }
+  48% { background-size: 0 var(--lw); background-position: 100% 100%; }
+  52% { background-size: 0 var(--lw); background-position: 0 100%; }
+  100% { background-size: 100% var(--lw); background-position: 0 100%; }
+}
+.hb5-wall {
+  display: grid; width: 100%; max-width: 510px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.hb5-row { overflow: hidden; padding: 10px 0 26px; }
+.hb5-row + .hb5-row { margin-top: -20px; }
+.hb5-belt { display: flex; width: max-content; animation: hb5-belt 30s linear infinite; }
+.hb5-r .hb5-belt { animation-direction: reverse; }
+.hb5-l .hb5-belt { margin-left: -95px; }
+.hb5-row:hover .hb5-belt, .hero-b5:has([data-particles-state="paused"]) .hb5-belt { animation-play-state: paused; }
+.hb5-tile {
+  flex: none; display: grid; place-items: center; width: 170px; aspect-ratio: 16 / 10; margin-right: 20px;
+  background: #fff; border-radius: 18px; box-shadow: 0 12px 24px rgba(80, 0, 40, .18); transition: transform .25s;
+}
+.hb5-tile img { width: auto; height: auto; max-width: 72%; max-height: 58%; object-fit: contain; }
+.hb5-tile:hover { transform: translateY(-4px); }
+@keyframes hb5-belt { to { transform: translateX(calc(-100% / 3)); } }
+@media (max-width: 1250px) and (min-width: 901px) { .hb5-wall { max-width: min(510px, calc(100% - 24px)); } }
+@media (max-width: 900px) {
+  .hero-b5 .hb5 { grid-template-columns: 1fr; gap: 30px; padding-top: 120px; }
+  .hb5-wall { max-width: 380px; }
+}
+@media (max-width: 650px) {
+  .hero.hero-panorama.hero-b5 { padding-bottom: 150px; }
+  .hero-b5 .hb5 { width: calc(100% - 40px); padding-top: 104px; }
+  .hero-b5 h1 { font-size: clamp(26px, 7.6vw, 32px); letter-spacing: .04em; line-height: 1.25; }
+  .hero-b5 .panorama-lead { margin-top: 22px; font-size: 19px; line-height: 1.6; }
+  .hb5-acts { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .hb5-wall { width: auto; max-width: 370px; margin: 0 42px 0 -20px; }
+  .hb5-row { padding: 8px 0 20px; } .hb5-row + .hb5-row { margin-top: -16px; }
+  .hb5-tile { width: 124px; margin-right: 12px; border-radius: 13px; }
+  .hb5-l .hb5-belt { margin-left: -68px; }
+}
+/* Movimiento reducido: muro quieto de 3 × 2 con las seis marcas, sin copias ni difuminado. */
+@media (prefers-reduced-motion: reduce) {
+  .hb5-wall { -webkit-mask-image: none; mask-image: none; }
+  .hb5-wall .hb5-belt { animation: none; width: auto; margin-left: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hb5-wall .hb5-tile { width: auto; margin: 0; transition: none; }
+  .hb5-tile[aria-hidden="true"] { display: none; }
+  .hb5-lk:hover span, .hb5-lk:focus-visible span { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 650px) { .hb5-wall { margin-left: 0; } .hb5-wall .hb5-belt { gap: 9px; } }

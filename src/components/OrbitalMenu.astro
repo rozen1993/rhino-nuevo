@@ -36,6 +36,10 @@ const CASE_LABEL: Record<string, string> = { kusiwarma: 'Kusi Warma', perspectiv
 const cases = caseData.map(c => ({ id: c.id, video: c.video, title: c.title,
   label: CASE_LABEL[c.id] ?? (CASE_PAGE[c.id] ? getShortName(getPage(CASE_PAGE[c.id])) : c.title.split(' · ')[0]) }));
 const page = (id: string) => getPage(id);
+// Portafolio siempre en el menú (pedido del dueño, 02-12-2026: «falta portafolio en el menú, no debiste sacarlo»). Sus seis
+// proyectos abren su video; el centro lleva a la página de Portafolio si se publica y, mientras no, a los proyectos de la home.
+const PORT_HREF = isLinkable('P27') ? page('P27').path : '/#proyectos';
+const PORT_LABEL = isLinkable('P27') ? 'Portafolio: ver todos los proyectos' : 'Portafolio: ver los proyectos en la página de inicio';
 // Temporada (pedido del dueño, 25-11-2026): en noviembre y diciembre, el hueco de Pantallas LED (P11) lo ocupa el
 // Show navideño (P19). El cambio lo hace navigation.ts en el navegador según la fecha de Lima; sin JavaScript queda P11.
 const SEASON_SLOT = 'P11';
@@ -46,7 +50,7 @@ const seasonItem = { id: show.id, label: 'Show navideño', href: show.path, icon
 const MAIN = [
   { label: 'Inicio', href: '/', icon: 'home' },
   { label: 'Servicios', sub: 'servicios', icon: 'briefcase' },
-  ...(isLinkable('P27') ? [{ label: 'Portafolio', sub: 'portafolio', icon: 'film' }] : []),
+  { label: 'Portafolio', sub: 'portafolio', icon: 'film' },
   ...(isLinkable('P32') ? [{ label: 'Nosotros', href: page('P32').path, icon: 'users', soon: !isAvailable(page('P32')) }] : []),
   ...(isLinkable('P33') ? [{ label: 'Contacto', href: page('P33').path, icon: 'mail', soon: !isAvailable(page('P33')) }] : []),
 ];
@@ -100,11 +104,11 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
       </div>
     </div>
 
-    {/* Segundo nivel: Portafolio (solo si se publica, opción A) */}
-    {isLinkable('P27') && <div class="om-level om-sub" id="om-portafolio" data-level="portafolio" hidden>
+    {/* Segundo nivel: Portafolio (siempre; el centro enlaza según si la página P27 se publica) */}
+    <div class="om-level om-sub" id="om-portafolio" data-level="portafolio" hidden>
       <Fragment set:html={ring('om-r-port om-spin')} /><Fragment set:html={ring('om-r-port2 om-spin om-rev')} />
       <span class="om-glow" aria-hidden="true"></span>
-      <a class="om-hub om-hub-link" href={page('P27').path} aria-label="Portafolio: ver todos los proyectos"><Fragment set:html={svg('film')} /><b>Portafolio</b></a>
+      <a class="om-hub om-hub-link" href={PORT_HREF} aria-label={PORT_LABEL}><Fragment set:html={svg('film')} /><b>Portafolio</b></a>
       <div class="om-groups">
         <div class="om-group" data-group="proyectos">
           <p class="om-gtitle">Proyectos</p>
@@ -114,7 +118,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
           </ul>
         </div>
       </div>
-    </div>}
+    </div>
   </nav>
 </dialog>
 
@@ -187,7 +191,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
   .om-line { position: absolute; left: 0; top: 0; width: var(--R); height: 1px; transform-origin: 0 50%; transform: rotate(var(--a)); background: linear-gradient(90deg, #ac0bd955, transparent); opacity: .5; }
   /* Lista del segundo nivel en pantallas pequeñas */
   .om-menu.list .om-main { --hub: 104px; }
-  .om-menu.list .om-li[data-ring="main"] { --ic: 50px; --lw: 104px; --fs: 10.5px; }
+  .om-menu.list .om-li[data-ring="main"] { --ic: 58px; --lw: 112px; --fs: 12.5px; }
   .om-menu.list .om-sub { position: relative; left: auto; top: auto; width: auto; height: auto; scale: none; padding: 156px 20px 48px; display: grid; justify-items: center; gap: 26px; }
   .om-menu.list .om-sub[hidden] { display: none; }
   .om-menu.list .om-sub .om-ring, .om-menu.list .om-sub .om-glow { display: none; }

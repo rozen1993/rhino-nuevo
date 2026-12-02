@@ -1,14 +1,37 @@
 ---
-import home from '../data/home.json';import Header from './Header.astro';import Icon from './Icon.astro';import Atmosphere from './Atmosphere.astro';
+// Cabecera de la home (02-12-2026): B5 «Muro afinado» con los botones T3 «Subrayado blanco» sin flechas, elegidos por el dueño
+// en el laboratorio del header (rondas 4 y 5, Claudex). Degradado, logo, menú, partículas y ondas siguen como antes.
+// Texto a la izquierda; a la derecha, dos cintas de logos en sentidos opuestos (arriba hacia la derecha, abajo hacia la izquierda).
+// Cada cinta lleva tres marcas distintas, así la misma marca nunca queda arriba y abajo a la vez; la ventana visible es más corta que
+// la serie, así que tampoco se repite dentro de su cinta. Solo la primera copia lleva nombre accesible.
+import home from '../data/home.json';import Header from './Header.astro';import Atmosphere from './Atmosphere.astro';
 import HeroParticles from './HeroParticles.astro';
 import PanoramaWaves from './PanoramaWaves.astro';
+import { dims } from '../lib/dims.mjs';
+const lead = home.intro.slice(0, home.intro.indexOf('. ') + 1);
+const SET_A = [['redinter', 'Redinter'], ['bembos', 'Bembos'], ['popeyes', 'Popeyes']];
+const SET_B = [['dunkin', 'Dunkin'], ['esan', 'Universidad ESAN'], ['papajohns', "Papa John's"]];
+const run = (set: string[][]) => [0, 1, 2].flatMap(copy => set.map(([key, name]) => ({ key, name, copy })));
 ---
-<section id="inicio" class="hero hero-panorama color-field" aria-labelledby="home-title">
+<section id="inicio" class="hero hero-panorama hero-b5 color-field" aria-labelledby="home-title">
   <Atmosphere seed={29}/><HeroParticles/><PanoramaWaves/><Header/>
-  <div class="panorama-content">
-    <h1 id="home-title">{home.h1}</h1>
-    <p class="panorama-lead">{home.intro.slice(0, home.intro.indexOf(". ") + 1)}</p>
-    <p class="panorama-context">{home.intro.slice(home.intro.indexOf(". ") + 2)}</p>
-    <a class="panorama-action" href="#consulta"><span>{home.cta}</span><Icon size={22}/></a>
+  <div class="panorama-content hb5">
+    <div class="hb5-copy">
+      <h1 id="home-title">{home.h1}</h1>
+      <p class="panorama-lead">{lead}</p>
+      <div class="hb5-acts">
+        <a class="hb5-lk hb5-main" href="#consulta"><span>{home.cta}</span></a>
+        <a class="hb5-lk" href="#proyectos"><span>Ver proyectos</span></a>
+      </div>
+    </div>
+    <div class="hb5-wall" role="group" aria-label="Logos de clientes">
+      {[SET_A, SET_B].map((set, row) => (
+        <div class:list={['hb5-row', row ? 'hb5-l' : 'hb5-r']}>
+          <div class="hb5-belt">
+            {run(set).map(({ key, name, copy }) =>
+              <span class="hb5-tile" aria-hidden={copy ? 'true' : undefined}><img src={`/media/logo-${key}.png`} alt={copy ? '' : name} {...dims(`/media/logo-${key}.png`)} decoding="async"/></span>)}
+          </div>
+        </div>))}
+    </div>
   </div>
 </section>

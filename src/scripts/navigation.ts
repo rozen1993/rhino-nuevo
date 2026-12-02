@@ -64,7 +64,9 @@ function pos(li: Placed, a: number, rx: number, ry: number, k = 1) {
 function place(li: Placed, a: number, rx: number, ry: number) { li._a = a; li._rx = rx; li._ry = ry; pos(li, a, rx, ry); }
 function layout() {
   if (!menu) return;
-  list = innerWidth < 900 || innerHeight < 620;
+  // Lista también en pantallas táctiles pequeñas aunque el navegador informe un ancho de escritorio (p. ej. «sitio para ordenador»).
+  const smallTouch = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
+  list = innerWidth < 900 || innerHeight < 620 || smallTouch;
   menu.classList.toggle('list', list);
   // En móvil en horizontal la órbita no baja de 0,8 para que cada opción tenga al menos 44 px de toque.
   const s = list ? Math.max(.8, Math.min(innerWidth / 390, innerHeight / 700, 1.3)) : Math.min(innerWidth / 1100, (innerHeight - 40) / 720, 1.15);
