@@ -1,10 +1,11 @@
 ---
 import { dims, srcsetOf } from '../lib/dims.mjs';
+import { mediaBase } from '../lib/media-version.mjs';
 import Icon from './Icon.astro';import services from '../data/services.json';
 import PageLink from './PageLink.astro';
 import '../styles/servicios-vivos.css';
 const {section,group='production',title=section.title,id=group==='production'?'servicios':'eventos'}=Astro.props;
-const assets:Record<string,string>={P03:'production',P04:'production',P12:'camera',P05:'tasting',P06:'podcast',P07:'catering'};
+const assets:Record<string,string>=Object.fromEntries(Object.entries({P03:'production',P04:'production',P12:'camera',P05:'tasting',P06:'podcast',P07:'catering'}).map(([k,v])=>[k,mediaBase(v)]));
 const icons:Record<string,string>={P03:'film',P04:'video',P12:'play',P05:'video',P06:'mic',P07:'coffee'};
 const prompts:Record<string,string>={P05:'Cuéntanos el tipo de evento, la fecha, el lugar y qué material necesitas.',P06:'Indica dónde quieres emitir o publicar, el lugar y la duración aproximada.',P07:'Comparte la fecha, el lugar y el número aproximado de asistentes.'};
 const large:Record<string,number>={P03:1600,P04:1600,P12:1600,P05:1280,P06:960,P07:960};

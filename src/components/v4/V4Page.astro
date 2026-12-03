@@ -1,5 +1,6 @@
 ---
 import { dims, srcsetOf } from '../../lib/dims.mjs';
+import { mediaBase } from '../../lib/media-version.mjs';
 // Página interior con el diseño v4 aprobado el 22-11-2026 (visuales-claude/paginas-completasv4).
 // El orden y el tipo de cada sección salen de src/data/maquetas-v4.json; el texto, de la ficha (getPageContent).
 import Breadcrumbs from '../Breadcrumbs.astro';
@@ -40,8 +41,8 @@ const collageSize = layout.collage?.largeSize ?? 1024;
 // en lugar de la introducción con collage; la frase de la intro (con la keyword) baja a la primera sección.
 const hero = layout.hero;
 const introFirst = (k: number) => hero && k === 0 ? [intro] : [];
-const media = (name: string, size: number) => `/media/${name}-${size}.webp`;
-const caseImage = (id: string) => '/media/' + id + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
+const media = (name: string, size: number) => `/media/${mediaBase(name)}-${size}.webp`;
+const caseImage = (id: string) => '/media/' + mediaBase(id) + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
 const yt = (video: string) => 'https://www.youtube.com/watch?v=' + video;
 const shortName = (p: any) => getShortName(p);
 

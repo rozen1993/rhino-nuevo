@@ -1,8 +1,9 @@
 ---
 import home from '../data/home.json';
+import { mediaBase } from '../lib/media-version.mjs';
 import Icon from './Icon.astro';
 const section = home.sections[1];
-const pictures = ['tasting', 'podcast', 'catering'];
+const pictures = ['tasting', 'podcast', 'catering'].map(mediaBase);
 const icons = ['video', 'mic', 'coffee'];
 const routes = ['cobertura-de-eventos', 'streaming-y-podcast', 'catering-corporativo'];
 const captions = [
@@ -32,7 +33,7 @@ const captions = [
       )}
     </div>
     <figure class="event-photo" id="event-picture">
-      <img id="event-image" src="/media/tasting-1280.webp" width="1280" height="720"
+      <img id="event-image" src={`/media/${mediaBase('tasting')}-1280.webp`} width="1280" height="720"
         loading="lazy" alt={captions[0]}/>
       <figcaption id="event-caption">{captions[0]}</figcaption>
     </figure>

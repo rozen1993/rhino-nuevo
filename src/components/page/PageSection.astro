@@ -5,6 +5,7 @@
 // - «Ver también» con varios enlaces en banda ciruela, con etiquetas tipo rótulo;
 // - miniaturas de visor (moments) y muestra del portafolio cuando existen.
 import Icon from '../Icon.astro';
+import { mediaBase } from '../../lib/media-version.mjs';
 import PageLink from '../PageLink.astro';
 import CaseSample from './CaseSample.astro';
 const { section, index } = Astro.props;
@@ -29,7 +30,7 @@ const tones = ['t0', 't1', 't2'];
       {section.moments.length > 0 ? (
         <div class="vs-moments">
           {section.moments.map((m: { image: string; title: string; sub: string }) => <figure class="vf-mini">
-            <img src={`/media/${m.image}-640.webp`} width="640" height="427" loading="lazy" alt="" />
+            <img src={`/media/${mediaBase(m.image)}-640.webp`} width="640" height="427" loading="lazy" alt="" />
             <span class="vf-rec mono" aria-hidden="true"><i></i>REC</span>
             <figcaption class="lt lt-small"><span class="lt-main">{m.title}</span><span class="lt-sub">{m.sub}</span></figcaption>
           </figure>)}

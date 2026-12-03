@@ -1,5 +1,6 @@
 ---
 import { dims } from '../../lib/dims.mjs';
+import { mediaBase } from '../../lib/media-version.mjs';
 // Muestra del portafolio como reproductor: el primer caso en grande con rótulo y barra de avance,
 // los demás a su lado. Los enlaces abren el diálogo de video (data-video) o YouTube sin JavaScript.
 import cases from '../../data/cases.json';
@@ -11,7 +12,7 @@ const items: Case[] = ids.map((id: string) => {
   if (!item) throw new Error(`Caso desconocido: ${id}`);
   return item;
 });
-const image = (id: string) => '/media/' + id + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
+const image = (id: string) => '/media/' + mediaBase(id) + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
 const yt = (video: string) => 'https://www.youtube.com/watch?v=' + video;
 const [main, ...rest] = items;
 ---

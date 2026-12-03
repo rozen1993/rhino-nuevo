@@ -1,5 +1,6 @@
 ---
 import { dims, srcsetOf } from '../../lib/dims.mjs';
+import { mediaBase } from '../../lib/media-version.mjs';
 // Cabecera «visor de cámara»: la imagen de la página en un visor (esquinas, REC, código de tiempo)
 // y el H1 en un rótulo de pie de pantalla, como los de los videos de eventos.
 import Breadcrumbs from '../Breadcrumbs.astro';
@@ -11,10 +12,10 @@ const mailHref = 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURICompon
 <section class="vf-hero" aria-labelledby="page-title">
   <div class="wrapx"><Breadcrumbs page={page} /></div>
   <figure class="vf wrapx">
-    {hero && <img src={`/media/${hero.image}-1280.webp`}
-      srcset={srcsetOf([`/media/${hero.image}-640.webp`, `/media/${hero.image}-1280.webp`])}
+    {hero && <img src={`/media/${mediaBase(hero.image)}-1280.webp`}
+      srcset={srcsetOf([`/media/${mediaBase(hero.image)}-640.webp`, `/media/${mediaBase(hero.image)}-1280.webp`])}
       sizes="(max-width: 1240px) calc(100vw - 40px), 1180px"
-      {...dims(`/media/${hero.image}-1280.webp`)} alt={hero.alt} fetchpriority="high" decoding="async" />}
+      {...dims(`/media/${mediaBase(hero.image)}-1280.webp`)} alt={hero.alt} fetchpriority="high" decoding="async" />}
     <span class="vf-corner c1" aria-hidden="true"></span><span class="vf-corner c2" aria-hidden="true"></span>
     <span class="vf-corner c3" aria-hidden="true"></span><span class="vf-corner c4" aria-hidden="true"></span>
     <span class="vf-rec mono" aria-hidden="true"><i></i>REC</span>

@@ -4,6 +4,7 @@
 // Las páginas con mapa en src/data/maquetas-v4.json usan el diseño v4 (piloto P05, 22-11-2026); las demás, el anterior.
 // Las HTML aún sin construir (salvo Gracias) tienen su dirección con el aviso «en construcción» (Construction.astro), sin indexar.
 import InteriorLayout from '../layouts/InteriorLayout.astro';
+import { mediaBase } from '../lib/media-version.mjs';
 import PageHero from '../components/page/PageHero.astro';
 import PageSection from '../components/page/PageSection.astro';
 import RelatedPages from '../components/page/RelatedPages.astro';
@@ -37,7 +38,7 @@ const service = !pending && extra.service && page.schemaCandidates.some((type: s
 const HERO_SIZES = '(max-width: 760px) 260vw, 100vw';
 const heroPreload = pending ? undefined : page.id === 'P19'
   ? { srcset: '/media/show-telon/escenario-900.webp 900w, /media/show-telon/escenario-1774.webp 1774w', sizes: HERO_SIZES }
-  : layout?.hero ? { srcset: srcsetOf(layout.hero.sizes.map((w: number) => `/media/${layout.hero.image}-${w}.webp`)), sizes: HERO_SIZES } : undefined;
+  : layout?.hero ? { srcset: srcsetOf(layout.hero.sizes.map((w: number) => `/media/${mediaBase(layout.hero.image)}-${w}.webp`)), sizes: HERO_SIZES } : undefined;
 ---
 <InteriorLayout pageId={page.id} service={service || undefined} pending={pending} fullHero={Boolean(layout?.hero)} heroPreload={heroPreload}>
   {pending ? <Construction page={page} /> : page.id === 'P19' ? <ShowTelon page={page} content={content} /> : layout ? <V4Page page={page} content={content} layout={layout} /> : (

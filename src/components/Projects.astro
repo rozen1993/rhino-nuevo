@@ -1,5 +1,6 @@
 ---
 import { dims } from '../lib/dims.mjs';
+import { mediaBase } from '../lib/media-version.mjs';
 import home from '../data/home.json';
 import cases from '../data/cases.json';
 import Icon from './Icon.astro';
@@ -14,7 +15,7 @@ const slots = cases.map((item, index) => ({ index, item }));
 // Con cuatro casos, una fila escalonada de cuatro columnas (tres columnas dejarían un hueco junto al 04).
 const COLS = cases.length === 4 ? 4 : 3;
 const columns = Array.from({ length: COLS }, (_, column) => slots.filter(slot => slot.index % COLS === column));
-const imageFor = (id: string) => '/media/' + id + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
+const imageFor = (id: string) => '/media/' + mediaBase(id) + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
 const ALT: Record<string, string> = { redinter: 'Ingeniera de Redinter con casco y chaleco frente a una subestación eléctrica', bloom: 'Asistentes de Bloom of Colors celebrando cubiertos de pintura neón', adidas: 'Colaborador de una tienda Adidas con los brazos cruzados', tasting: 'Expositor de Premium Tasting Lima hablando con micrófono', kusiwarma: 'Asistentes saludando y aplaudiendo en un coliseo de Puno, en el proyecto Kusi Warma', perspectivas: 'Escenario de Perspectivas 2025 con una pantalla curva y un panel en curso ante el público' };
 const altFor = (item: typeof cases[number]) => ALT[item.id] ?? 'Fotograma de ' + item.title;
 const number = (index: number) => String(index + 1).padStart(2, '0');

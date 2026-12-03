@@ -39,7 +39,7 @@ eventButtons.forEach(button => button.addEventListener('click', () => {
   const caption = document.querySelector('#event-caption');
   const asset = button.dataset.eventImage;
   if (!image || !asset) return;
-  image.src = '/media/' + asset + (asset === 'tasting' ? '-1280.webp' : '-960.webp');
+  image.src = '/media/' + asset + (asset.startsWith('tasting') ? '-1280.webp' : '-960.webp');
   image.alt = button.dataset.eventCaption ?? '';
   if (caption) caption.textContent = button.dataset.eventCaption ?? '';
 }));

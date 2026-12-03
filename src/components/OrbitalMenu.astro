@@ -5,6 +5,7 @@
 // «Servicios» y «Portafolio» abren un segundo nivel: la opción pasa al centro y la rodean sus páginas hijas.
 // En pantallas pequeñas el segundo nivel es una lista por grupos. Comportamiento en src/scripts/navigation.ts.
 import { pages, getPage, getShortName } from '../lib/seo.mjs';
+import { mediaBase } from '../lib/media-version.mjs';
 import { getPageContent, isAvailable, isLinkable } from '../lib/content.mjs';
 import { ICONS, iconFor } from '../lib/iconos.mjs';
 import caseData from '../data/cases.json';
@@ -114,7 +115,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
           <p class="om-gtitle">Proyectos</p>
           <ul class="om-items">
             {cases.map(c => (
-              <li class="om-li" data-ring="port"><a class="om-item photo" href={'https://www.youtube.com/watch?v=' + c.video} target="_blank" rel="noopener noreferrer" data-video={c.id} aria-label={'Ver video de ' + c.title}><span class="om-ic"><img src={`/media/menu-${c.id}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /></span><span class="om-lb">{c.label}</span></a></li>))}
+              <li class="om-li" data-ring="port"><a class="om-item photo" href={'https://www.youtube.com/watch?v=' + c.video} target="_blank" rel="noopener noreferrer" data-video={c.id} aria-label={'Ver video de ' + c.title}><span class="om-ic"><img src={`/media/menu-${mediaBase(c.id)}.webp`} width="240" height="240" alt="" loading="lazy" decoding="async" /></span><span class="om-lb">{c.label}</span></a></li>))}
           </ul>
         </div>
       </div>
