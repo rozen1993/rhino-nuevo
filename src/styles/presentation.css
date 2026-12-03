@@ -13,7 +13,6 @@
 .presentation-visual img { width: 100%; height: auto; }
 .presentation-visual::after { content: ""; position: absolute; z-index: -1; right: -80px; bottom: -25px; width: 245px; height: 300px; background: repeating-linear-gradient(-29deg, transparent 0 14px, #eae5ef 15px 18px, transparent 19px 28px); clip-path: ellipse(50% 50%); opacity: .75; }
 .presentation-visual figcaption { margin-top: 12px; text-align: right; font-size: 13px; color: #64616b; }
-.presentation .brand-strip { padding-block: 55px 70px; }
 .events.service-section { padding-top: 30px; padding-bottom: 110px; }
 .events .section-heading { grid-template-columns: 1.5fr 1fr; gap: 45px; align-items: start; margin-bottom: 42px; }
 .events .section-heading h2 { font-size: 43px; letter-spacing: -.6px; line-height: 1.15; }
@@ -39,7 +38,6 @@
   .presentation-copy h2 { font-size: 40px; }
   .presentation-copy { max-width: 690px; }
   .presentation-visual { width: min(100%, 560px); margin-inline: auto; }
-  .presentation .brand-strip { padding-block: 45px 65px; }
   .events .section-heading { grid-template-columns: 1fr; gap: 20px; }
   .events .service-panel.is-active { grid-template-columns: 40% 60%; }
   .events .service-copy { padding-inline: 22px; }
@@ -54,7 +52,6 @@
   .presentation-grid { gap: 35px; }
   .presentation-accent { width: 38px; margin-left: 12px; }
   .presentation-visual::after { right: -22px; width: 140px; height: 190px; }
-  .presentation .brand-strip { padding-block: 30px 45px; }
   .events.service-section { padding-top: 10px; padding-bottom: 65px; }
   .events .section-heading h2 { font-size: 33px; }
   .events .service-panel.is-active { display: block; }
@@ -62,4 +59,55 @@
   .events .is-active .panel-title { font-size: 22px; }
   .events .service-image { min-height: 0; aspect-ratio: 4/3; }
   .events .service-copy { padding: 25px 22px 30px; gap: 20px; }
+}
+
+/* ---------- Bloque del brochure bajo la sección (02-12-2026; laboratorios 7–13 con Claudex) ----------
+   Sustituye a la cinta de logos. Misma escala tipográfica que la sección: «Brochure» = subtítulo (.presentation-lead),
+   título = h2 de la sección con su rayita, texto = párrafo de la sección. Botón = botón principal de la web (.action.gradient-action)
+   con su relleno violeta desde el cursor (v4.css «8 · relleno desde el cursor»); la flecha apunta hacia abajo porque descarga. */
+.brochure-band { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 96px; align-items: center; padding-block: 30px 110px; overflow-x: clip; }
+.brochure-fan { position: relative; height: 430px; --k: 0; }
+.brochure-fan.is-open { --k: 1; }
+.brochure-fan.is-open:hover { --k: 1.35; }
+html:not(.js) .brochure-fan { --k: 1; }
+.brochure-page { position: absolute; left: 50%; top: 50%; width: min(440px, 78%); height: auto; aspect-ratio: 16 / 9; border-radius: 10px; box-shadow: 0 26px 50px rgba(40, 10, 40, .28);
+  transform: translate(-50%, -50%) translate(calc(var(--x) * var(--k)), calc(var(--y) * var(--k))) rotate(calc(var(--r) * var(--k))); transition: transform 1s cubic-bezier(.2, .7, .2, 1); }
+.brochure-page.bp1 { z-index: 4; --x: 0px; --y: 30px; --r: 0deg; }
+.brochure-page.bp2 { z-index: 3; --x: -92px; --y: -20px; --r: -8deg; }
+.brochure-page.bp3 { z-index: 2; --x: 92px; --y: -20px; --r: 8deg; }
+.brochure-page.bp4 { z-index: 1; --x: 0px; --y: -80px; --r: 0deg; }
+.brochure-copy { min-width: 0; }
+.brochure-copy > p { color: var(--ink); font-family: 'Rhino Presentation', Poppins, Arial, sans-serif; font-size: 17px; line-height: 1.65; margin-top: 24px; }
+.brochure-copy > .brochure-kicker { margin-top: 0; font-size: 22px; font-weight: 400; line-height: 1.5; }
+.brochure-copy h2 { margin-top: 8px; font-size: clamp(32px, 2.8vw, 40px); font-weight: 600; line-height: 1.18; letter-spacing: -1.4px; text-wrap: initial; }
+.brochure-download { position: relative; overflow: hidden; isolation: isolate; margin-top: 30px; font-family: 'Instrument Sans', Arial, sans-serif; }
+.brochure-download:hover { transform: none; }
+.brochure-download > * { position: relative; z-index: 1; }
+.brochure-download::before { content: ''; position: absolute; left: var(--fx, 50%); top: var(--fy, 50%); z-index: 0; width: 260%; aspect-ratio: 1; border-radius: 50%; background: #7e0bbf; translate: -50% -50%; scale: 0; transition: scale .5s cubic-bezier(.65, 0, .35, 1); pointer-events: none; }
+.brochure-download:hover::before, .brochure-download:focus-visible::before { scale: 1; }
+.brochure-download small { font-size: inherit; font-weight: 700; opacity: .85; }
+.brochure-download small::before { content: '· '; }
+.brochure-download .action-arrow { overflow: hidden; }
+.brochure-download:hover .action-arrow svg { animation: brochure-arrow .45s cubic-bezier(.2, .7, .2, 1); }
+@keyframes brochure-arrow { 0% { transform: none; } 45% { transform: translateY(130%); } 46% { transform: translateY(-130%); } 100% { transform: none; } }
+@media (max-width: 1120px) { .brochure-copy h2 { font-size: 34px; } }
+@media (max-width: 900px) {
+  .brochure-band { grid-template-columns: 1fr; }
+  .brochure-fan { height: 270px; }
+  .brochure-page { width: min(300px, 68%); }
+  .brochure-page.bp1 { --y: 22px; } .brochure-page.bp2 { --x: -50px; --r: -7deg; } .brochure-page.bp3 { --x: 50px; --r: 7deg; } .brochure-page.bp4 { --y: -52px; }
+}
+@media (max-width: 880px) { .brochure-copy h2 { font-size: 40px; } }
+@media (max-width: 650px) {
+  .brochure-band { padding-block: 20px 80px; }
+  .brochure-copy h2 { font-size: 32px; letter-spacing: -.6px; }
+  .brochure-copy > p { font-size: 16px; line-height: 1.7; }
+  .brochure-copy > .brochure-kicker { font-size: 20px; }
+  .brochure-download { width: 100%; justify-content: space-between; text-align: left; }
+  .brochure-download small { display: block; margin-top: 3px; }
+  .brochure-download small::before { content: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brochure-page, .brochure-download::before { transition: none; }
+  .brochure-download:hover .action-arrow svg { animation: none; }
 }

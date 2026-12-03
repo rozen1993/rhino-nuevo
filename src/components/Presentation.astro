@@ -1,8 +1,14 @@
 ---
 import home from '../data/home.json';
-import services from '../data/services.json';
-import BrandStrip from './BrandStrip.astro';
+import Icon from './Icon.astro';
+import { dims, srcsetOf } from '../lib/dims.mjs';
 const section = home.sections[0];
+// Bloque del brochure (02-12-2026, elegido por el dueño en los laboratorios 7–13 con Claudex): sustituye a la cinta de logos,
+// que repetía los logos de la cabecera. Cuatro páginas reales del brochure en abanico (portada, Producción audiovisual,
+// Videos corporativos y Cobertura de foros) y la descarga de /Brochure.pdf. Tipografía de la propia sección: «Brochure» con el
+// estilo del subtítulo, título con el estilo del h2 y su rayita, texto como los párrafos; botón como el principal de la web.
+const PAGES = [29, 27, 25, 1];
+const page = (n: number, w: number) => `/media/brochure-p${n}-${w}.webp`;
 ---
 <section id="presentacion" class="presentation" aria-labelledby="presentation-title">
   <div class="presentation-grid wrap">
@@ -10,7 +16,6 @@ const section = home.sections[0];
       <h2 id="presentation-title">Producción audiovisual<span class="presentation-accent" aria-hidden="true"></span></h2>
       <p class="presentation-lead">{section.title}</p>
       {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
-      <p>{services.P03.intro}</p>
       <img class="presentation-signature" src="/media/firma-rhino-466.webp"
         width="466" height="184" loading="lazy" decoding="async" alt="" aria-hidden="true"/>
     </div>
@@ -22,5 +27,40 @@ const section = home.sections[0];
         alt="Composición ilustrativa de grabación de voz y equipo de audio"/>
     </figure>
   </div>
-  <BrandStrip/>
+  <div class="brochure-band wrap">
+    <div class="brochure-fan" data-brochure-fan aria-hidden="true">
+      {PAGES.map((n, i) => (
+        <img class={`brochure-page bp${PAGES.length - i}`} src={page(n, 960)} srcset={srcsetOf([page(n, 480), page(n, 960)])}
+          sizes="(max-width: 900px) 300px, 440px" {...dims(page(n, 960))} loading="lazy" decoding="async" alt=""/>
+      ))}
+    </div>
+    <div class="brochure-copy">
+      <p class="brochure-kicker">Brochure</p>
+      <h2 id="brochure-title">Hacemos que tu marca destaque en un mundo digital<span class="presentation-accent" aria-hidden="true"></span></h2>
+      <p>Identidad corporativa, marketing digital, desarrollo web y producción audiovisual, con nuestro trabajo, en 31 páginas.</p>
+      <a class="action gradient-action brochure-download" href="/Brochure.pdf" data-fill>
+        <span>Descargar el brochure <small>PDF 8,8 MB</small></span><span class="action-arrow"><Icon name="down" size={22}/></span>
+      </a>
+    </div>
+  </div>
 </section>
+<script>
+  // El abanico se abre al entrar en pantalla (con movimiento reducido o sin IntersectionObserver, ya abierto).
+  const fan = document.querySelector<HTMLElement>('[data-brochure-fan]');
+  if (fan) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) fan.classList.add('is-open');
+    else {
+      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { fan.classList.add('is-open'); io.disconnect(); } }), { threshold: .3 });
+      io.observe(fan);
+    }
+  }
+  // Botón con el relleno del botón principal de la web (v4-motion.ts): guarda el punto por donde entra o sale el cursor.
+  document.querySelectorAll<HTMLElement>('[data-fill]').forEach(button => {
+    const at = (e: PointerEvent) => {
+      const r = button.getBoundingClientRect();
+      button.style.setProperty('--fx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      button.style.setProperty('--fy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    };
+    button.addEventListener('pointerenter', at); button.addEventListener('pointerleave', at);
+  });
+</script>
