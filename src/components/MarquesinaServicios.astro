@@ -1,0 +1,27 @@
+---
+// Descanso visual 2 de la home (03-12-2026, opción B de la ronda 14, elegida por el dueño): marquesina con los nombres de los
+// servicios entre el bloque del brochure y «Servicios para tu proyecto». Nombres tal como aparecen en el directorio de la home;
+// los tres de la sección siguiente (cobertura, streaming y catering) van rellenos. Decorativa: los servicios tienen sus enlaces
+// en el menú, el directorio y la sección siguiente. Se detiene con el cursor, el foco o el botón, y queda quieta con «reducir movimiento».
+const SERVICES: [string, boolean][] = [
+  ['Cobertura de eventos', true], ['Producción audiovisual', false], ['Streaming y podcast', true], ['Video corporativo', false],
+  ['Catering corporativo', true], ['Spots publicitarios', false], ['Fotografía publicitaria', false], ['Drone audiovisual', false],
+  ['Animación y motion graphics', false],
+];
+---
+<div class="svc-belt" data-svc-belt>
+  <div class="svc-belt-row" aria-hidden="true">
+    {[0, 1].map(() => SERVICES.map(([name, on]) => <><span class:list={[{ on }]}>{name}</span><i></i></>))}
+  </div>
+  <button type="button" class="motion-pause" aria-pressed="false" data-motion-pause>Pausar cinta de servicios</button>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-svc-belt]').forEach(belt => {
+    const btn = belt.querySelector<HTMLButtonElement>('[data-motion-pause]');
+    btn?.addEventListener('click', () => {
+      const paused = belt.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Reanudar cinta de servicios' : 'Pausar cinta de servicios';
+    });
+  });
+</script>
