@@ -98,7 +98,8 @@
 .hb5-belt { display: flex; width: max-content; animation: hb5-belt 30s linear infinite; }
 .hb5-r .hb5-belt { animation-direction: reverse; }
 .hb5-l .hb5-belt { margin-left: -102px; }
-.hb5-row:hover .hb5-belt, .hero-b5:has([data-particles-state="paused"]) .hb5-belt { animation-play-state: paused; }
+/* 03-12-2026: el cursor ya no detiene la cinta (pedido del dueño); se detiene con la pausa de la animación del header. */
+.hero-b5:has([data-particles-state="paused"]) .hb5-belt { animation-play-state: paused; }
 .hb5-tile {
   flex: none; display: grid; place-items: center; width: 180px; aspect-ratio: 16 / 10; margin-right: 24px;
   background: #fff; border-radius: 18px; box-shadow: 0 4px 10px rgba(80, 0, 40, .1); transition: transform .25s;
