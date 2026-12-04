@@ -63,19 +63,40 @@
   .hero-panorama .hero-motion-control[data-placement="hero"] { bottom: 92px; right: 20px; }
 }
 
-/* ---------- Cabecera de la home B5 «Muro afinado» + botones T3 sin flechas (02-12-2026, laboratorio rondas 4 y 5) ----------
-   Texto a la izquierda y muro de logos en dos cintas a la derecha. La legibilidad sale de la tipografía (bajada en negrita ≥ 19 px,
-   enlaces blancos de 19 px en negrita con halo oscuro local), sin tocar el degradado. Contraste medido letra por letra en el laboratorio. */
-.hero-b5 .hb5 {
-  display: grid; grid-template-columns: 50fr 50fr; gap: 56px; align-items: center; text-align: left;
-  width: min(1140px, calc(100% - 64px)); margin-inline: auto; padding-top: calc(var(--panorama-height) * .24 - 75px);
+/* ---------- Cabecera de la home «Plano secuencia» (04-12-2026, laboratorio ronda 15, alternativa 2; solo la portada) ----------
+   Título gigante en tres líneas que entra como rótulo, texto y botones T3 a la derecha y cinta de marcas al pie, a todo el ancho.
+   Mismo degradado, logo, menú, partículas y ondas. Botones T3 «Subrayado blanco» (ronda 5) en Poppins: blancos de 19 px en
+   negrita (texto grande) con halo oscuro local, como estaban medidos; el degradado no se toca. */
+.hero.hero-panorama.hero-ps {
+  display: flex; flex-direction: column;
+  min-height: clamp(740px, 56vw, 980px); padding-bottom: clamp(120px, 11vw, 170px);
 }
-.hero-b5 h1 { white-space: normal; max-width: none; margin-inline: 0; font-size: clamp(34px, 3vw, 54px); line-height: 1.12; text-wrap: balance; }
-.hero-b5 .panorama-lead { max-width: 520px; margin: 18px 0 0; font-size: clamp(19px, 1.35vw, 24px); font-weight: 700; text-shadow: 0 1px 2px rgba(80, 0, 40, .28); }
-.hb5-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 30px; margin-top: 28px; }
+.hero-ps > .hero-particles, .hero-ps > .network { mask-image: none; }
+.hero-ps .ps-g {
+  position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px 56px; align-items: end;
+  width: min(1140px, calc(100% - 64px)); margin-inline: auto; padding-top: clamp(48px, 5.6vw, 96px);
+}
+.hero.hero-ps .ps-h1 {
+  font: 800 clamp(50px, 7.6vw, 124px)/.94 var(--display); letter-spacing: -.035em;
+  text-transform: none; white-space: normal; max-width: none; margin: 0; text-wrap: wrap;
+}
+.hero.hero-ps .ps-h1 > span { display: block; overflow: hidden; padding-bottom: .06em; }
+.hero-ps .ps-h1 > span > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ps .ps-h1 > span > span { animation: ps-rotulo .9s cubic-bezier(.2, .7, .1, 1) both; }
+  .hero-ps .ps-h1 > span:nth-child(2) > span { animation-delay: .12s; }
+  .hero-ps .ps-h1 > span:nth-child(3) > span { animation-delay: .24s; }
+}
+@keyframes ps-rotulo { from { transform: translateY(105%); } to { transform: none; } }
+.hero-ps .ps-side { padding-bottom: 14px; }
+.hero-ps .panorama-lead {
+  max-width: 440px; margin: 0; font: 600 clamp(19px, 1.35vw, 21px)/1.5 'Instrument Sans', Arial, sans-serif;
+  text-shadow: 0 1px 2px rgba(80, 0, 40, .28);
+}
+.hb5-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 30px; margin-top: 26px; }
 .hb5-lk {
   display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: #fff; text-decoration: none;
-  font: 700 19px/1.2 'Rhino Proxima', Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  font: 700 19px/1.2 var(--display); letter-spacing: .07em; text-transform: uppercase;
   text-shadow: 0 0 2px rgba(50, 0, 25, .75), 0 1px 4px rgba(50, 0, 25, .6), 0 0 12px rgba(50, 0, 25, .4);
 }
 .hb5-lk span { --lw: 2px; padding-bottom: 9px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--lw) no-repeat; }
@@ -88,48 +109,39 @@
   52% { background-size: 0 var(--lw); background-position: 0 100%; }
   100% { background-size: 100% var(--lw); background-position: 0 100%; }
 }
-/* Cintas sin difuminado (02-12-2026, pedido del dueño; laboratorio ronda 6 con revisión de Codex). Con bordes nítidos, entre el final
-   de una tarjeta y el inicio de su copia hay 2·tarjeta + 3·hueco, y esa distancia supera la ventana visible: ninguna marca asoma dos
-   veces, ni siquiera un trozo. Escritorio: 180 + 24 → 432 px ≥ muro de 430 px. Sombra mínima: una sombra amplia, recortada por la
-   cinta, dibujaba un rectángulo oscuro. */
-.hb5-wall { display: grid; width: 100%; max-width: 430px; }
-.hb5-row { overflow: hidden; padding: 8px 0 14px; }
-.hb5-row + .hb5-row { margin-top: -6px; }
-.hb5-belt { display: flex; width: max-content; animation: hb5-belt 30s linear infinite; }
-.hb5-r .hb5-belt { animation-direction: reverse; }
-.hb5-l .hb5-belt { margin-left: -102px; }
-/* 03-12-2026: el cursor ya no detiene la cinta (pedido del dueño); se detiene con la pausa de la animación del header. */
-.hero-b5:has([data-particles-state="paused"]) .hb5-belt { animation-play-state: paused; }
-.hb5-tile {
-  flex: none; display: grid; place-items: center; width: 180px; aspect-ratio: 16 / 10; margin-right: 24px;
-  background: #fff; border-radius: 18px; box-shadow: 0 4px 10px rgba(80, 0, 40, .1); transition: transform .25s;
+/* Cinta de marcas: bordes nítidos, sin difuminado. El cursor no la detiene (pedido del dueño, 03-12); se detiene con la pausa
+   de la animación de la portada. Avanza una tanda de seis marcas por ciclo (186 px por marca, unos 80 px por segundo). */
+.hero-ps .ps-cred { position: relative; z-index: 2; margin-top: auto; padding-top: 56px; }
+.hero-ps .ps-cred-l { width: min(1140px, calc(100% - 64px)); margin: 0 auto 6px; font: 600 14px/1.3 var(--display); }
+.hero-ps .ps-cred-l span { display: inline-block; padding: 5px 12px; border-radius: 30px; background: rgba(28, 6, 34, .42); }
+.ps-belt-w { overflow: hidden; padding: 8px 0 16px; }
+.ps-belt { display: flex; width: max-content; animation: ps-belt 14s linear infinite; }
+.hero-ps:has([data-particles-state="paused"]) .ps-belt { animation-play-state: paused; }
+.ps-tile {
+  flex: none; display: grid; place-items: center; width: 168px; aspect-ratio: 16 / 9.5; margin-right: 18px;
+  border-radius: 14px; background: #fff; box-shadow: 0 6px 14px rgba(80, 0, 40, .12);
 }
-.hb5-tile img { width: auto; height: auto; max-width: 72%; max-height: 58%; object-fit: contain; }
-.hb5-tile:hover { transform: translateY(-4px); }
-@keyframes hb5-belt { to { transform: translateX(calc(-100% / 3)); } }
-@media (max-width: 1250px) and (min-width: 901px) { .hb5-wall { max-width: min(430px, calc(100% - 24px)); } }
+.ps-tile img { width: auto; height: auto; max-width: 70%; max-height: 56%; object-fit: contain; }
+@keyframes ps-belt { to { transform: translateX(calc(-100% / 6)); } }
 @media (max-width: 900px) {
-  .hero-b5 .hb5 { grid-template-columns: 1fr; gap: 30px; padding-top: 120px; }
-  .hb5-wall { max-width: 380px; }
+  .hero-ps .ps-g { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .hero-ps .ps-side { padding-bottom: 0; }
 }
 @media (max-width: 650px) {
-  .hero.hero-panorama.hero-b5 { padding-bottom: 150px; }
-  .hero-b5 .hb5 { width: calc(100% - 40px); padding-top: 104px; row-gap: 40px; }
-  .hero-b5 h1 { font-size: clamp(26px, 7.6vw, 32px); letter-spacing: .04em; line-height: 1.25; }
-  .hero-b5 .panorama-lead { margin-top: 22px; font-size: 19px; line-height: 1.6; }
-  .hb5-acts { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 26px; }
-  /* Móvil: la cinta empieza alineada con el texto y termina 12 px antes de la barra de redes (42 px); ventana = 100vw − 74 px.
-     Tarjeta ≥ (100vw − 100 px) / 2 con hueco de 12 px → 2·tarjeta + 36 ≥ 100vw − 64 > ventana. */
-  .hb5-wall { width: auto; max-width: none; margin: 0 34px 0 0; }
-  .hb5-tile { --tw: clamp(132px, calc((100vw - 100px) / 2), 275px); width: var(--tw); margin-right: 12px; border-radius: 13px; }
-  .hb5-l .hb5-belt { margin-left: calc((clamp(132px, calc((100vw - 100px) / 2), 275px) + 12px) / -2); }
+  .hero.hero-panorama.hero-ps { min-height: 0; padding-bottom: 100px; }
+  .hero-ps .ps-g { width: calc(100% - 40px); padding-top: 36px; }
+  .hero.hero-ps .ps-h1 { font-size: clamp(44px, 13.5vw, 60px); }
+  .hero-ps .panorama-lead { font-size: 19px; line-height: 1.6; }
+  .hb5-acts { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .hero-ps .ps-cred-l { width: calc(100% - 40px); }
+  /* La cinta empieza alineada con el texto y termina 12 px antes de la barra de redes (42 px), como el arreglo de la ronda 6. */
+  .ps-belt-w { margin: 0 54px 0 20px; }
+  .ps-tile { width: 128px; margin-right: 12px; border-radius: 11px; }
 }
-/* Movimiento reducido: muro quieto de 3 × 2 con las seis marcas, sin copias ni difuminado. */
+/* Movimiento reducido: las seis marcas quietas, sin copias. */
 @media (prefers-reduced-motion: reduce) {
-  .hb5-wall { -webkit-mask-image: none; mask-image: none; }
-  .hb5-wall .hb5-belt { animation: none; width: auto; margin-left: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .hb5-wall .hb5-tile { width: auto; margin: 0; transition: none; }
-  .hb5-tile[aria-hidden="true"] { display: none; }
+  .ps-belt { animation: none; width: auto; flex-wrap: wrap; justify-content: center; gap: 12px; padding-inline: 20px; }
+  .ps-tile { margin: 0; }
+  .ps-tile[aria-hidden="true"] { display: none; }
   .hb5-lk:hover span, .hb5-lk:focus-visible span { animation: none; }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 650px) { .hb5-wall { margin: 0 42px 0 0; max-width: 370px; } .hb5-wall .hb5-belt { gap: 9px; } }
