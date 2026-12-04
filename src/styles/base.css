@@ -15,7 +15,8 @@
   --action-gradient: linear-gradient(105deg, var(--brand-orange), var(--brand-pink) 35%, var(--brand-violet));
   --display: Poppins, Arial, sans-serif;
   --wrap: 1140px;
-  font-family: Arial, Helvetica, sans-serif;
+  /* Texto de lectura en Instrument Sans en toda la web (04-12-2026); títulos en Poppins (--display). */
+  font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
   font-synthesis: none;
   color: var(--ink);
   scroll-behavior: smooth;

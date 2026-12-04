@@ -10,7 +10,7 @@ interface Props { pageId: string; service?: { confirmedVisible: true; name: stri
 const { pageId, service, pending = false, heroPreload } = Astro.props;
 const page = getPage(pageId);
 const fonts = pageId === 'P01'
-  ? [{ href: '/fonts/proxima-nova-600.woff2', type: 'font/woff2' }, { href: '/fonts/proxima-nova-regular.woff', type: 'font/woff' }]
+  ? [{ href: '/fonts/poppins-800.woff2', type: 'font/woff2' }, { href: '/fonts/instrument-sans-600.woff2', type: 'font/woff2' }] // título y texto de la portada
   : [{ href: '/fonts/poppins-600.woff2', type: 'font/woff2' }, { href: '/fonts/instrument-sans-400.woff2', type: 'font/woff2' }];
 ---
 <!doctype html>

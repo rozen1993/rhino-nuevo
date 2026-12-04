@@ -1,10 +1,9 @@
-@font-face { font-family: 'Rhino Presentation'; src: url('/fonts/poppins-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 .presentation { position: relative; isolation: isolate; padding-top: 85px; overflow: clip; }
 .presentation-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 42px; align-items: start; }
 .presentation-copy { min-width: 0; position: relative; }
 .presentation-copy h2 { font-size: clamp(32px, 2.8vw, 40px); font-weight: 600; line-height: 1.18; letter-spacing: -1.4px; text-wrap: initial; }
 .presentation-accent { display: inline-block; width: 42px; height: 4px; margin: 0 0 .24em 15px; background: var(--accent); vertical-align: middle; border-radius: 2px; }
-.presentation-copy > p { color: var(--ink); font-family: 'Rhino Presentation', Poppins, Arial, sans-serif; font-size: 17px; line-height: 1.65; margin-top: 24px; }
+.presentation-copy > p { color: var(--ink); font-family: 'Instrument Sans', Arial, sans-serif; font-size: 17px; line-height: 1.65; margin-top: 24px; }
 .presentation-copy .presentation-lead { color: var(--ink); font-size: 22px; font-weight: 400; line-height: 1.5; margin-top: 20px; }
 /* A standalone brand flourish: keep breathing room without adding a personal attribution. */
 /* La firma tiene un margen transparente a la izquierda (168/1997 del ancho): se compensa para alinear el trazo con el texto. */
@@ -79,7 +78,7 @@ html:not(.js) .brochure-fan { --k: 1; }
 .brochure-page.bp3 { z-index: 2; --x: 20%; --y: 4%; --r: 8deg; }
 .brochure-page.bp4 { z-index: 1; --x: 0%; --y: -20%; --r: 0deg; }
 .brochure-copy { min-width: 0; }
-.brochure-copy > p { color: var(--ink); font-family: 'Rhino Presentation', Poppins, Arial, sans-serif; font-size: 17px; line-height: 1.65; margin-top: 24px; }
+.brochure-copy > p { color: var(--ink); font-family: 'Instrument Sans', Arial, sans-serif; font-size: 17px; line-height: 1.65; margin-top: 24px; }
 .brochure-copy > .brochure-kicker { margin-top: 0; font-size: 22px; font-weight: 400; line-height: 1.5; }
 .brochure-copy h2 { margin-top: 8px; font-size: clamp(32px, 2.8vw, 40px); font-weight: 600; line-height: 1.18; letter-spacing: -1.4px; text-wrap: initial; }
 .brochure-download { position: relative; overflow: hidden; isolation: isolate; margin-top: 30px; font-family: 'Instrument Sans', Arial, sans-serif; }

@@ -1,6 +1,4 @@
 /* Selected proposal B: horizontal type, an open center and flowing lower lines. */
-@font-face { font-family: 'Rhino Proxima'; src: url('/fonts/proxima-nova-regular.woff') format('woff'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Rhino Proxima'; src: url('/fonts/proxima-nova-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 .hero.hero-panorama {
   --panorama-height: clamp(660px, 44.77vw, 900px);
   --hero-control-top: auto; --hero-control-bottom: 105px;
@@ -11,12 +9,12 @@
 .hero-panorama .site-header.wrap { padding-inline: clamp(32px, 6.5vw, 150px); }
 .panorama-content {
   position: relative; z-index: 2; text-align: center;
-  font-family: 'Rhino Proxima', Arial, sans-serif;
+  font-family: var(--display);
   width: min(1400px, calc(100% - 96px)); margin-inline: auto;
   padding-top: calc(var(--panorama-height) * .34 - 75px);
 }
 .hero-panorama h1 {
-  font-family: 'Rhino Proxima', Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(32px, 2.7vw, 50px); font-weight: 600; line-height: 1.1;
   letter-spacing: .075em; text-transform: uppercase; white-space: nowrap;
 }

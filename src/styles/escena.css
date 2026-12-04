@@ -587,7 +587,7 @@ html:not(.x-arm) .xf-bar.t { transform: translateY(-84%); } html:not(.x-arm) .xf
 .cf { display: grid; gap: 18px; margin-top: 26px; }
 .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .cf-row3 { grid-template-columns: 1.2fr 1.2fr .8fr; }
 .cf-f { display: grid; gap: 7px; }
-.cf-f > span, .cf-more summary { font: 600 14px var(--display); color: var(--ink); }
+.cf-f > span, .cf-more summary { font: 600 14px 'Instrument Sans', Arial, sans-serif; color: var(--ink); }
 .cf-f em, .cf-more em { font-style: normal; font-weight: 400; color: var(--soft); }
 .cf input:not([type=checkbox]), .cf select, .cf textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1.5px solid #ddd0e6; border-radius: 8px; background: #fcfaff; font-family: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
 .cf textarea { resize: vertical; min-height: 120px; }
