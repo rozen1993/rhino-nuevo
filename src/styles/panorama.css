@@ -77,7 +77,9 @@
   width: min(1140px, calc(100% - 64px)); margin-inline: auto; padding-top: clamp(48px, 5.6vw, 96px);
 }
 .hero.hero-ps .ps-h1 {
-  font: 800 clamp(50px, 7.6vw, 124px)/.94 var(--display); letter-spacing: -.035em;
+  /* Tope de 112 px (04-12): la columna del título no pasa de 659 px y, con 124 px, «audiovisual» (y desde 1680 px también
+     «Productora») no cabía y la máscara del rótulo cortaba la última letra en pantallas de más de ~1480 px. */
+  font: 800 clamp(50px, 7.6vw, 112px)/.94 var(--display); letter-spacing: -.035em;
   text-transform: none; white-space: normal; max-width: none; margin: 0; text-wrap: wrap;
 }
 .hero.hero-ps .ps-h1 > span { display: block; overflow: hidden; padding-bottom: .06em; }
