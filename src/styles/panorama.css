@@ -159,7 +159,8 @@
 }
 /* Movimiento reducido en pantallas anchas: todas las marcas en una fila (columnas de hasta 168 px), sin una sola en la segunda. */
 @media (prefers-reduced-motion: reduce) and (min-width: 901px) {
-  .ps-belt { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 168px)); justify-content: center; }
+  /* Con más de seis marcas, dos filas iguales (--cols = la mitad, redondeada hacia arriba) para que no queden diminutas. */
+  .ps-belt { display: grid; grid-template-columns: repeat(var(--cols, var(--n, 6)), minmax(0, 168px)); justify-content: center; }
   .ps-tile { width: auto; }
 }
 
@@ -171,3 +172,10 @@
 .pres-marcas:focus-within .ps-belt, .pres-marcas.is-paused .ps-belt { animation-play-state: paused; }
 .pres-marcas .motion-pause { right: clamp(20px, 6.5vw, 150px); }
 @media (max-width: 650px) { .pres-marcas { padding-top: 32px; } }
+/* Logos en escala de grises (05-12-2026, decisión del dueño): solo en equipos con cursor; cada logo recupera su color al pasar
+   el cursor por encima (la cinta no se detiene). En celulares y tabletas, sin cursor, siempre en color. */
+@media (hover: hover) and (pointer: fine) {
+  .pres-marcas .ps-tile img { filter: grayscale(1); opacity: .65; transition: filter .35s, opacity .35s; }
+  .pres-marcas .ps-tile:hover img { filter: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .pres-marcas .ps-tile img { transition: none; } }

@@ -10,13 +10,15 @@ const section = home.sections[3];
 // Mosaico de tres columnas con los casos reales. No se muestran espacios «pendientes» al visitante (30-11-2026):
 // cuando el dueño entregue más casos, basta con añadirlos a cases.json.
 // Portadas perfeccionadas con IA a partir de los fotogramas reales (02-12-2026, elegidas por el dueño; visuales-claude/2026-12-02-portadas-ia-r13).
-const crops: Record<string, string> = { redinter: '59%', bloom: '51%', adidas: '52%', tasting: '70%', kusiwarma: '22%', perspectivas: '42%' };
+// Kusi Warma (05-12-2026, opción F2 elegida por el dueño): fotograma del video de 2024 (3:45) mejorado con Codex gpt-6.2-sol,
+// niños comiendo y felices (visuales-claude/2026-12-05-kusiwarma-foto).
+const crops: Record<string, string> = { redinter: '59%', bloom: '51%', adidas: '52%', tasting: '70%', kusiwarma: '50%', perspectivas: '42%' };
 const slots = cases.map((item, index) => ({ index, item }));
 // Con cuatro casos, una fila escalonada de cuatro columnas (tres columnas dejarían un hueco junto al 04).
 const COLS = cases.length === 4 ? 4 : 3;
 const columns = Array.from({ length: COLS }, (_, column) => slots.filter(slot => slot.index % COLS === column));
 const imageFor = (id: string) => '/media/' + mediaBase(id) + (['bloom', 'adidas'].includes(id) ? '-display.webp' : '-1280.webp');
-const ALT: Record<string, string> = { redinter: 'Ingeniera de Redinter con casco y chaleco frente a una subestación eléctrica', bloom: 'Asistentes de Bloom of Colors celebrando cubiertos de pintura neón', adidas: 'Colaborador de una tienda Adidas con los brazos cruzados', tasting: 'Expositor de Premium Tasting Lima hablando con micrófono', kusiwarma: 'Asistentes saludando y aplaudiendo en un coliseo de Puno, en el proyecto Kusi Warma', perspectivas: 'Escenario de Perspectivas 2025 con una pantalla curva y un panel en curso ante el público' };
+const ALT: Record<string, string> = { redinter: 'Ingeniera de Redinter con casco y chaleco frente a una subestación eléctrica', bloom: 'Asistentes de Bloom of Colors celebrando cubiertos de pintura neón', adidas: 'Colaborador de una tienda Adidas con los brazos cruzados', tasting: 'Expositor de Premium Tasting Lima hablando con micrófono', kusiwarma: 'Niños del proyecto Kusi Warma riendo mientras comen una ensalada junto a una madre y una nutricionista de ADRA', perspectivas: 'Escenario de Perspectivas 2025 con una pantalla curva y un panel en curso ante el público' };
 const altFor = (item: typeof cases[number]) => ALT[item.id] ?? 'Fotograma de ' + item.title;
 const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
