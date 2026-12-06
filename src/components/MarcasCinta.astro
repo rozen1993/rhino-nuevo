@@ -7,9 +7,19 @@
 // detiene: se detiene con el foco o con su botón (visible al llegar con el teclado), y con «reducir movimiento» queda quieta.
 import { dims } from '../lib/dims.mjs';
 // 05-12 (pedido del dueño): Bembos, Popeyes y Papa John's vuelven; MAPFRE se añade (logo vectorial de la cabecera de mapfre.com).
-const BRANDS = [['redinter-v2', 'Redinter'], ['elcomercio-v2', 'El Comercio'], ['pepsi-v1', 'Pepsi'], ['bembos-v2', 'Bembos'],
-  ['mapfre-v1', 'MAPFRE'], ['popeyes-v2', 'Popeyes'], ['dunkin-v2', 'Dunkin'], ['esan-v2', 'Universidad ESAN'], ['dove-v1', 'Dove'],
-  ['papajohns-v2', "Papa John's"]];
+// 05-12: Mincetur se añade (el dueño confirma que trabajaron con Mincetur y autoriza tomar el logo de gob.pe; PNG oficial del
+// extranet de mincetur.gob.pe, 307 × 61, fondo transparente).
+// 06-12 (pedido del dueño): Rimac Seguros sustituye a Dove (logo SVG de la cabecera de rimac.com, pasado a PNG de 576 × 96) y MAPFRE
+// vuelve a su logo clásico (emblema y «MAPFRE» en mayúsculas, SVG de Wikimedia Commons, PNG de 199 × 96): el de minúsculas era otro.
+// 06-12 (pedido del dueño): Pepsi sale de la cinta (su archivo se conserva).
+// 06-12 (corrección del dueño): MAPFRE en versión horizontal, como la de mapfre.com.pe (emblema a la izquierda, a la altura de
+// las letras, rojo #d70812), armada con los trazos del SVG de Wikimedia Commons; PNG de 607 × 72 (mapfre-v3).
+// 06-12 (pedido del dueño, «implementa el anterior para ver»): vuelve la versión apilada (mapfre-v2) para compararla; v3 se conserva.
+// 06-12 (pedido del dueño, «me gusta solo la palabra»): MAPFRE sin el emblema, solo la palabra del logo apilado (#be002f),
+// PNG de 420 × 60 (mapfre-v4). v2 (apilado) y v3 (emblema al costado) se conservan.
+const BRANDS = [['redinter-v2', 'Redinter'], ['elcomercio-v2', 'El Comercio'], ['bembos-v2', 'Bembos'],
+  ['mapfre-v4', 'MAPFRE'], ['popeyes-v2', 'Popeyes'], ['dunkin-v2', 'Dunkin'], ['esan-v2', 'Universidad ESAN'], ['rimac-v1', 'Rimac Seguros'],
+  ['papajohns-v2', "Papa John's"], ['mincetur-v1', 'Mincetur']];
 // Seis tandas: la cinta avanza una tanda por ciclo, así quedan cinco tandas (≈ 5.500 px) para cubrir cualquier pantalla.
 const belt = [0, 1, 2, 3, 4, 5].flatMap(copy => BRANDS.map(([key, name]) => ({ key, name, copy })));
 ---
