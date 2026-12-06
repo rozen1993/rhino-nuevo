@@ -67,8 +67,14 @@
    negrita (texto grande) con halo oscuro local, como estaban medidos; el degradado no se toca. */
 .hero.hero-panorama.hero-ps {
   display: flex; flex-direction: column;
-  min-height: clamp(740px, 56vw, 980px); padding-bottom: clamp(120px, 11vw, 170px);
+  /* 05-12-2026 (pedido del dueño): la portada no pasa del alto de la pantalla, así el texto queda centrado en lo que se ve y la
+     onda inferior entra en la primera vista (antes: 56vw, unos 850 px en un portátil con 685 px visibles). */
+  min-height: clamp(600px, min(56vw, 100vh), 980px);
+  min-height: clamp(600px, min(56vw, 100svh), 980px);
+  padding-bottom: clamp(120px, 11vw, 170px);
 }
+/* 05-12-2026 (pedido del dueño): en la portada, el logo empieza en la misma línea que el título (columna de 1140 px). */
+@media (min-width: 651px) { .hero-ps .site-header.wrap { padding-left: max(32px, calc((100% - 1140px) / 2)); } }
 .hero-ps > .hero-particles, .hero-ps > .network { mask-image: none; }
 .hero-ps .ps-g {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px 56px; align-items: end;
@@ -77,7 +83,8 @@
 .hero.hero-ps .ps-h1 {
   /* Tope de 112 px (04-12): la columna del título no pasa de 659 px y, con 124 px, «audiovisual» (y desde 1680 px también
      «Productora») no cabía y la máscara del rótulo cortaba la última letra en pantallas de más de ~1480 px. */
-  font: 800 clamp(50px, 7.6vw, 112px)/.94 var(--display); letter-spacing: -.035em;
+  /* 05-12-2026 (pedido del dueño): peso 700 en lugar de 800, un poco menos grueso. */
+  font: 700 clamp(50px, 7.6vw, 112px)/.94 var(--display); letter-spacing: -.035em;
   text-transform: none; white-space: normal; max-width: none; margin: 0; text-wrap: wrap;
 }
 .hero.hero-ps .ps-h1 > span { display: block; overflow: hidden; padding-bottom: .06em; }
@@ -110,18 +117,23 @@
   100% { background-size: 100% var(--lw); background-position: 0 100%; }
 }
 /* Cinta de marcas: bordes nítidos, sin difuminado. El cursor no la detiene (pedido del dueño, 03-12); se detiene con la pausa
-   de la animación de la portada. Avanza una tanda de seis marcas por ciclo (186 px por marca, unos 80 px por segundo). */
+   de la animación de la portada. Avanza una tanda de marcas por ciclo (186 px por marca, unos 80 px por segundo): la duración
+   crece con el número de marcas (--n, 14 s para seis) para que la velocidad no cambie al añadir una (05-12-2026). */
 .hero-ps .ps-cred { position: relative; z-index: 2; margin-top: auto; padding-top: 56px; }
 .hero-ps .ps-cred-l { width: min(1140px, calc(100% - 64px)); margin: 0 auto 6px; font: 600 14px/1.3 var(--display); }
 .hero-ps .ps-cred-l span { display: inline-block; padding: 5px 12px; border-radius: 30px; background: rgba(28, 6, 34, .42); }
 .ps-belt-w { overflow: hidden; padding: 8px 0 16px; }
-.ps-belt { display: flex; width: max-content; animation: ps-belt 14s linear infinite; }
+.ps-belt { display: flex; width: max-content; animation: ps-belt calc(var(--n, 6) * 14s / 6) linear infinite; }
 .hero-ps:has([data-particles-state="paused"]) .ps-belt { animation-play-state: paused; }
 .ps-tile {
   flex: none; display: grid; place-items: center; width: 168px; aspect-ratio: 16 / 9.5; margin-right: 18px;
   border-radius: 14px; background: #fff; box-shadow: 0 6px 14px rgba(80, 0, 40, .12);
 }
-.ps-tile img { width: auto; height: auto; max-width: 70%; max-height: 56%; object-fit: contain; }
+/* Logos recortados a su contenido (05-12-2026): cada uno llena una caja del 80 % del ancho y el 60 % del alto de la tarjeta,
+   sin deformarse (antes: tope de 70 % y 56 % sobre archivos con mucho margen transparente, por eso se veían pequeños).
+   Va en posición absoluta para que un logo alto (Pepsi, 360 × 360) no estire la tarjeta: el alto lo fija solo aspect-ratio. */
+.ps-tile { position: relative; }
+.ps-tile img { position: absolute; left: 10%; top: 20%; width: 80%; height: 60%; object-fit: contain; }
 @keyframes ps-belt { to { transform: translateX(calc(-100% / 6)); } }
 @media (max-width: 900px) {
   .hero-ps .ps-g { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -138,10 +150,24 @@
   .ps-belt-w { margin: 0 54px 0 20px; }
   .ps-tile { width: 128px; margin-right: 12px; border-radius: 11px; }
 }
-/* Movimiento reducido: las seis marcas quietas, sin copias. */
+/* Movimiento reducido: las marcas quietas, sin copias. */
 @media (prefers-reduced-motion: reduce) {
   .ps-belt { animation: none; width: auto; flex-wrap: wrap; justify-content: center; gap: 12px; padding-inline: 20px; }
   .ps-tile { margin: 0; }
   .ps-tile[aria-hidden="true"] { display: none; }
   .hb5-lk:hover span, .hb5-lk:focus-visible span { animation: none; }
 }
+/* Movimiento reducido en pantallas anchas: todas las marcas en una fila (columnas de hasta 168 px), sin una sola en la segunda. */
+@media (prefers-reduced-motion: reduce) and (min-width: 901px) {
+  .ps-belt { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 168px)); justify-content: center; }
+  .ps-tile { width: auto; }
+}
+
+/* Prueba del 05-12-2026 (pedido del dueño): cinta de marcas en la posición de la web antigua, debajo de la presentación.
+   La portada sin cinta centra el título en su alto. Sin rótulo ni recuadros: los logos van directamente sobre el fondo blanco. */
+.hero-ps .ps-g { margin-block: auto; }
+.pres-marcas { position: relative; padding-top: 48px; }
+.pres-marcas .ps-tile { background: none; box-shadow: none; border-radius: 0; }
+.pres-marcas:focus-within .ps-belt, .pres-marcas.is-paused .ps-belt { animation-play-state: paused; }
+.pres-marcas .motion-pause { right: clamp(20px, 6.5vw, 150px); }
+@media (max-width: 650px) { .pres-marcas { padding-top: 32px; } }

@@ -3,7 +3,7 @@
 // Uso: RHINO_SITE_URL=https://dominio npm run check:release -- <carpeta-del-build>
 // Falla si: la home no es indexable; una página aprobada falta, sale «en construcción», tiene title/description/H1 distintos
 // del registro, canonical o JSON-LD incorrectos o no está en el sitemap; el sitemap trae URLs no aprobadas; robots.txt bloquea
-// o no declara el sitemap; una página publicada enlaza a otra que no se publica; o una página no aprobada se puede indexar.
+// o no declara el sitemap; una página publicada enlaza a otra que no se publica; o se generó una página no aprobada.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -53,12 +53,16 @@ for (const page of approved) {
   }
 }
 
-// Páginas generadas que no están aprobadas: nunca indexables.
+// Páginas no aprobadas: no deben existir en el build (opción A del dueño, 30-11-2026). Antes se aceptaban con noindex;
+// desde el 05-12-2026 (auditoría final) cualquier archivo de una página sin aprobar hace fallar el lanzamiento.
+// Una página aprobada pero no indexable (por ejemplo, una futura /gracias/) sí puede existir, siempre con noindex.
+const publishedPaths = new Set(html.filter(p => p.implemented && p.publicationApproved).map(p => p.path));
 for (const page of html.filter(p => !approvedPaths.has(p.path))) {
   const file = fileFor(page.path);
   if (!existsSync(file)) continue;
+  if (!publishedPaths.has(page.path)) { fail(`${page.id} ${page.path}: no está aprobada y aun así se generó`); continue; }
   const robots = meta(readFileSync(file, 'utf8'), /<meta name="robots" content="([^"]*)"/);
-  if (!robots?.startsWith('noindex')) fail(`${page.id}: no aprobada y sin noindex`);
+  if (!robots?.startsWith('noindex')) fail(`${page.id}: no indexable y sin noindex`);
 }
 
 const sitemap = existsSync(join(dir, 'sitemap.xml')) ? readFileSync(join(dir, 'sitemap.xml'), 'utf8') : '';

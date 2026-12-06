@@ -230,6 +230,23 @@ test('option A: production never links or generates unpublished pages (30-11-202
   assert.match(read('../scripts/check-release.mjs'), /data-envio/);
 });
 
+test('production requires publication approval, not just a built page (05-12-2026)', async () => {
+  const { isAvailable, isLinkable } = await import('../src/lib/content.mjs');
+  const pendiente = { ...getPage('P06'), publicationApproved: false };
+  const saved = { target: process.env.RHINO_BUILD_TARGET, site: process.env.RHINO_SITE_URL };
+  try {
+    assert.equal(isAvailable(pendiente), true, 'en revisión se muestra completa');
+    assert.equal(isLinkable(pendiente), true, 'en revisión se enlaza');
+    process.env.RHINO_BUILD_TARGET = 'production'; process.env.RHINO_SITE_URL = 'https://www.example.com';
+    assert.equal(isAvailable(pendiente), false, 'construida pero sin aprobar: no se genera en producción');
+    assert.equal(isLinkable(pendiente), false, 'construida pero sin aprobar: no se enlaza en producción');
+    assert.equal(isAvailable(getPage('P06')), true, 'P06 aprobada sí se genera');
+  } finally {
+    for (const [key, value] of [['RHINO_BUILD_TARGET', saved.target], ['RHINO_SITE_URL', saved.site]]) value === undefined ? delete process.env[key] : process.env[key] = value;
+  }
+  assert.match(readFileSync(new URL('../scripts/check-release.mjs', import.meta.url), 'utf8'), /no está aprobada y aun así se generó/);
+});
+
 test('contact form mail function validates, blocks spam and never sends HTML (30-11-2026)', async () => {
   const { buildMail, createHandler, originAllowed } = await import('../api/_correo.js');
   const good = { nombre: 'Ana', correo: 'ana@example.com', servicio: 'Catering corporativo', necesidad: 'Almuerzo para 40\npersonas', participantes: '40', privacidad: true, anuncio: true };

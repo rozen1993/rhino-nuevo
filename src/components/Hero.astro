@@ -3,18 +3,17 @@
 // elegida por el dueño solo para el header («solamente quiero el header… que se mantenga el menú, el resto»).
 // Título gigante en tres líneas que entra como rótulo, texto y botones T3 a la derecha, cinta de marcas al pie.
 // Degradado, logo, menú, partículas y ondas siguen como antes. El cursor no detiene la cinta; la detiene la pausa de la
-// animación de la portada (botón visible al llegar con el teclado). Con «reducir movimiento», las seis marcas quietas.
+// animación de la portada (botón visible al llegar con el teclado). Con «reducir movimiento», las marcas quietas.
+// 05-12-2026 (pedido del dueño): logos más grandes, recortados sin margen sobrante (`/media/marcas/`, nombre con versión
+// por la caché de 7 días), El Comercio y Pepsi añadidos (Pepsi: `Pepsi_2023.svg` de Wikimedia Commons). La cinta mantiene su velocidad con cualquier número de marcas (--n).
+// 05-12-2026 (prueba pedida por el dueño): la cinta pasa a la posición de la web antigua, debajo de la presentación (MarcasCinta.astro).
 import home from '../data/home.json';import Header from './Header.astro';import Atmosphere from './Atmosphere.astro';
 import HeroParticles from './HeroParticles.astro';
 import PanoramaWaves from './PanoramaWaves.astro';
-import { dims } from '../lib/dims.mjs';
 const lead = home.intro.slice(0, home.intro.indexOf('. ') + 1);
 // «Productora audiovisual en Lima» → Productora / audiovisual / en Lima (el texto del h1 no cambia).
 const words = home.h1.split(' ');
 const lines = [words[0], words[1], words.slice(2).join(' ')];
-const BRANDS = [['redinter', 'Redinter'], ['bembos', 'Bembos'], ['popeyes', 'Popeyes'], ['dunkin', 'Dunkin'], ['esan', 'Universidad ESAN'], ['papajohns', "Papa John's"]];
-// Seis tandas: la cinta avanza una tanda por ciclo, así quedan cinco tandas (≈ 5.500 px) para cubrir cualquier pantalla.
-const belt = [0, 1, 2, 3, 4, 5].flatMap(copy => BRANDS.map(([key, name]) => ({ key, name, copy })));
 ---
 <section id="inicio" class="hero hero-panorama hero-ps color-field" aria-labelledby="home-title">
   <Atmosphere seed={29}/><HeroParticles/><PanoramaWaves/><Header/>
@@ -25,15 +24,6 @@ const belt = [0, 1, 2, 3, 4, 5].flatMap(copy => BRANDS.map(([key, name]) => ({ k
       <div class="hb5-acts">
         <a class="hb5-lk hb5-main" href="#consulta"><span>{home.cta}</span></a>
         <a class="hb5-lk" href="#proyectos"><span>Ver proyectos</span></a>
-      </div>
-    </div>
-  </div>
-  <div class="ps-cred">
-    <p class="ps-cred-l"><span>Marcas con las que trabajamos</span></p>
-    <div class="ps-belt-w">
-      <div class="ps-belt">
-        {belt.map(({ key, name, copy }) =>
-          <span class="ps-tile" aria-hidden={copy ? 'true' : undefined}><img src={`/media/logo-${key}.png`} alt={copy ? '' : name} {...dims(`/media/logo-${key}.png`)} decoding="async"/></span>)}
       </div>
     </div>
   </div>

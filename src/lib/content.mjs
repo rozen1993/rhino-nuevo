@@ -10,9 +10,12 @@ export const hasMarker = text => MARKER.test(text);
 /** Página con contenido temporal de maqueta (extra.temporal): nunca entra al artefacto de producción. */
 export const hasTemporal = page => Boolean(extras[page.id]?.temporal);
 
-/** Página que se muestra completa en este artefacto: construida y, en producción, sin contenido temporal (29-11-2026).
+/** Página que se muestra completa en este artefacto: construida y, en producción, además aprobada para publicar y sin
+ *  contenido temporal (29-11-2026; aprobación exigida desde el 05-12-2026, auditoría final: antes bastaba con estar
+ *  construida, y una página nueva habría salido publicada sin el visto bueno del dueño).
  *  El menú usa esta misma condición que la ruta para no ofrecer como lista una página que sale «en construcción». */
-export const isAvailable = page => Boolean(page.implemented) && !(getBuildConfig().target === 'production' && hasTemporal(page));
+export const isAvailable = page => Boolean(page.implemented) &&
+  (getBuildConfig().target !== 'production' || (Boolean(page.publicationApproved) && !hasTemporal(page)));
 
 /** Opción A (decisión del dueño, 30-11-2026): en producción solo se generan y se enlazan las páginas disponibles; las demás
  *  no existen ni aparecen en menú, pie o «Ver también». En la vista de revisión se enlazan todas («en construcción»). */

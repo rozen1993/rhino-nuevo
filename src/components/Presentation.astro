@@ -1,6 +1,7 @@
 ---
 import home from '../data/home.json';
 import Icon from './Icon.astro';
+import MarcasCinta from './MarcasCinta.astro';
 import { dims, srcsetOf } from '../lib/dims.mjs';
 const section = home.sections[0];
 // Bloque del brochure (02-12-2026, elegido por el dueño en los laboratorios 7–13 con Claudex): sustituye a la cinta de logos,
@@ -9,13 +10,7 @@ const section = home.sections[0];
 // estilo del subtítulo, título con el estilo del h2 y su rayita, texto como los párrafos; botón como el principal de la web.
 const PAGES = [29, 27, 25, 1];
 const page = (n: number, w: number) => `/media/brochure-p${n}-${w}.webp`;
-// Descanso visual 1 (03-12-2026, opción B de la ronda 14): onda de sonido entre la sección y el brochure. Se dibuja ya en
-// reposo (sin JS o con «reducir movimiento» queda así); el script la hace respirar mientras está en pantalla.
-const wave = (a: number, o: number, ph = 1) => Array.from({ length: 181 }, (_, i) => {
-  const x = i / 180, env = Math.pow(Math.sin(Math.PI * x), 1.6);
-  const y = 75 + a * env * (Math.sin(x * 3.2 * Math.PI * 2 + ph + o) * .62 + Math.sin(x * 7.4 * Math.PI * 2 - ph * 1.6 + o) * .38);
-  return (i ? 'L' : 'M') + (x * 1200).toFixed(1) + ' ' + y.toFixed(1);
-}).join('');
+// 05-12-2026 (pedido del dueño): sin la onda de sonido (descanso visual 1). Con los logos debajo de la presentación, sobraba.
 ---
 <section id="presentacion" class="presentation" aria-labelledby="presentation-title">
   <div class="presentation-grid wrap">
@@ -34,13 +29,7 @@ const wave = (a: number, o: number, ph = 1) => Array.from({ length: 181 }, (_, i
         alt="Composición ilustrativa de grabación de voz y equipo de audio"/>
     </figure>
   </div>
-  <div class="pres-wave" data-pres-wave>
-    <svg viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <defs><linearGradient id="pres-wave-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fe802d"/><stop offset=".38" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient></defs>
-      <path class="pres-wave-ghost" d={wave(62 * .7, 1.9)}/><path class="pres-wave-main" d={wave(62, 0)}/>
-    </svg>
-    <button type="button" class="motion-pause" aria-pressed="false" data-motion-pause>Pausar animación de la onda</button>
-  </div>
+  <MarcasCinta/>
   <div class="brochure-band wrap">
     <div class="brochure-fan" data-brochure-fan aria-hidden="true">
       {PAGES.map((n, i) => (
@@ -67,27 +56,6 @@ const wave = (a: number, o: number, ph = 1) => Array.from({ length: 181 }, (_, i
       const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { fan.classList.add('is-open'); io.disconnect(); } }), { threshold: .3 });
       io.observe(fan);
     }
-  }
-  // Onda de sonido: respira mientras está en pantalla y sube de volumen al pasar por el centro. El cursor no la detiene
-  // (pedido del dueño, 03-12); se detiene con su botón; con «reducir movimiento» queda la onda en reposo dibujada en el servidor.
-  const waveBox = document.querySelector<HTMLElement>('[data-pres-wave]');
-  if (waveBox) {
-    const main = waveBox.querySelector<SVGPathElement>('.pres-wave-main')!, ghost = waveBox.querySelector<SVGPathElement>('.pres-wave-ghost')!;
-    const btn = waveBox.querySelector<HTMLButtonElement>('[data-motion-pause]')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const rest = [main.getAttribute('d'), ghost.getAttribute('d')];
-    let ph = 1, amp = 1, visible = false, held = false, raf = 0;
-    const path = (a: number, o: number) => { let d = ''; for (let i = 0; i <= 180; i++) { const x = i / 180, env = Math.pow(Math.sin(Math.PI * x), 1.6);
-      const y = 75 + a * env * (Math.sin(x * 3.2 * Math.PI * 2 + ph + o) * .62 + Math.sin(x * 7.4 * Math.PI * 2 - ph * 1.6 + o) * .38);
-      d += (i ? 'L' : 'M') + (x * 1200).toFixed(1) + ' ' + y.toFixed(1); } return d; };
-    const progress = () => { const r = waveBox.getBoundingClientRect(), vh = innerHeight; return Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); };
-    const running = () => visible && !held && !reduce.matches;
-    const frame = () => { raf = 0; if (!running()) return; ph += .018; const a = 62 * amp * (.35 + .65 * Math.sin(Math.PI * progress()));
-      main.setAttribute('d', path(a, 0)); ghost.setAttribute('d', path(a * .7, 1.9)); raf = requestAnimationFrame(frame); };
-    const go = () => { if (!raf && running()) raf = requestAnimationFrame(frame); };
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; go(); }).observe(waveBox);
-    btn.addEventListener('click', () => { held = !held; btn.setAttribute('aria-pressed', String(held)); btn.textContent = held ? 'Reanudar animación de la onda' : 'Pausar animación de la onda'; go(); });
-    reduce.addEventListener('change', () => { if (reduce.matches) { main.setAttribute('d', rest[0]!); ghost.setAttribute('d', rest[1]!); } else go(); });
   }
   // Botón con el relleno del botón principal de la web (v4-motion.ts): guarda el punto por donde entra o sale el cursor.
   document.querySelectorAll<HTMLElement>('[data-fill]').forEach(button => {

@@ -1,0 +1,32 @@
+---
+// Cinta de marcas (05-12-2026, prueba pedida por el dueño): en la posición de la web antigua, debajo de la presentación
+// («Producción audiovisual», texto y foto) y antes del resto de la sección. Antes estaba al pie de la portada (Hero.astro,
+// respaldo en la rama respaldo/2026-12-05-antes-logos-bajo-presentacion). Mismos logos y velocidad.
+// Sin rótulo visible ni recuadros blancos sobre el fondo blanco (pedido del dueño, 05-12). Dove sustituye a Papa John's
+// (05-12, con permiso del dueño; logo de la cabecera de dove.com/pe, 190 × 46). El cursor no la
+// detiene: se detiene con el foco o con su botón (visible al llegar con el teclado), y con «reducir movimiento» queda quieta.
+import { dims } from '../lib/dims.mjs';
+// Bembos y Popeyes retirados (pedido del dueño, 05-12); sus archivos se conservan en /media/marcas/.
+const BRANDS = [['redinter-v2', 'Redinter'], ['elcomercio-v2', 'El Comercio'], ['pepsi-v1', 'Pepsi'],
+  ['dunkin-v2', 'Dunkin'], ['esan-v2', 'Universidad ESAN'], ['dove-v1', 'Dove']];
+// Seis tandas: la cinta avanza una tanda por ciclo, así quedan cinco tandas (≈ 5.500 px) para cubrir cualquier pantalla.
+const belt = [0, 1, 2, 3, 4, 5].flatMap(copy => BRANDS.map(([key, name]) => ({ key, name, copy })));
+---
+<div class="pres-marcas" role="group" aria-label="Marcas con las que trabajamos" data-marcas>
+  <div class="ps-belt-w">
+    <div class="ps-belt" style={`--n: ${BRANDS.length}`}>
+      {belt.map(({ key, name, copy }) =>
+        <span class="ps-tile" aria-hidden={copy ? 'true' : undefined}><img src={`/media/marcas/${key}.png`} alt={copy ? '' : name} {...dims(`/media/marcas/${key}.png`)} loading="lazy" decoding="async"/></span>)}
+    </div>
+  </div>
+  <button type="button" class="motion-pause" aria-pressed="false" data-marcas-pause>Pausar la cinta de marcas</button>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-marcas]');
+  const btn = box?.querySelector<HTMLButtonElement>('[data-marcas-pause]');
+  btn?.addEventListener('click', () => {
+    const held = box!.classList.toggle('is-paused');
+    btn.setAttribute('aria-pressed', String(held));
+    btn.textContent = held ? 'Reanudar la cinta de marcas' : 'Pausar la cinta de marcas';
+  });
+</script>

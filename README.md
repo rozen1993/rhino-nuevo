@@ -4,7 +4,7 @@ Avance de la nueva web de Rhino Audiovisuales, hecho con [Astro](https://astro.b
 
 ## Verla en tu computadora
 
-Necesitas Node.js 22 o superior.
+Necesitas Node.js 24.14.1 o superior (lo exige `package.json`).
 
 ```bash
 npm ci
