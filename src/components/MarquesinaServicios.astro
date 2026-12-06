@@ -1,17 +1,17 @@
 ---
 // Descanso visual 2 de la home (03-12-2026, opción B de la ronda 14, elegida por el dueño): marquesina con los nombres de los
-// servicios entre el bloque del brochure y «Servicios para tu proyecto». Nombres tal como aparecen en el directorio de la home;
-// los tres de la sección siguiente (cobertura, streaming y catering) van rellenos. Decorativa: los servicios tienen sus enlaces
+// servicios entre el bloque del brochure y «Servicios para tu proyecto». Nombres tal como aparecen en el directorio de la home.
+// Desde el 06-12-2026 todos van iguales, en tinta sólida (pedido del dueño: «que todas las palabras sean iguales… no resaltemos
+// unas por encima de otras»); antes cobertura, streaming y catering iban rellenos y el resto en contorno. Decorativa: los servicios tienen sus enlaces
 // en el menú, el directorio y la sección siguiente. Se detiene con el cursor, el foco o el botón, y queda quieta con «reducir movimiento».
-const SERVICES: [string, boolean][] = [
-  ['Cobertura de eventos', true], ['Producción audiovisual', false], ['Streaming y podcast', true], ['Video corporativo', false],
-  ['Catering corporativo', true], ['Spots publicitarios', false], ['Fotografía publicitaria', false], ['Drone audiovisual', false],
-  ['Animación y motion graphics', false],
+const SERVICES = [
+  'Cobertura de eventos', 'Producción audiovisual', 'Streaming y podcast', 'Video corporativo', 'Catering corporativo',
+  'Spots publicitarios', 'Fotografía publicitaria', 'Drone audiovisual', 'Animación y motion graphics',
 ];
 ---
 <div class="svc-belt" data-svc-belt>
   <div class="svc-belt-row" aria-hidden="true">
-    {[0, 1].map(() => SERVICES.map(([name, on]) => <><span class:list={[{ on }]}>{name}</span><i></i></>))}
+    {[0, 1].map(() => SERVICES.map(name => <><span>{name}</span><i></i></>))}
   </div>
   <button type="button" class="motion-pause" aria-pressed="false" data-motion-pause>Pausar cinta de servicios</button>
 </div>

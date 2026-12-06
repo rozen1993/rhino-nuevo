@@ -64,7 +64,7 @@ with sync_playwright() as p:
         intro=' '.join(page.locator('.panorama-lead,.panorama-context').all_text_contents())
         check(f'{width} intro aprobada completa',norm(intro)==norm(home['intro']))
         order=page.locator('main > section').evaluate_all('es=>es.map(e=>e.id)')
-        check(f'{width} orden preservado',order==['inicio','presentacion','servicios','servicios-extras','proyectos','consulta'],order)
+        check(f'{width} orden preservado',order==['inicio','presentacion','brochure','servicios','servicios-extras','proyectos','consulta'],order)
         values=sample_contrast(page);report['contrast'].append({'width':width,'samples':values})
         check(f'{width} contraste textos sobre degradado',all(x['min_ratio']>=4.5 for x in values),values)
         if width in [1874,1440,768,390]:

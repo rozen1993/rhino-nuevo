@@ -13,8 +13,7 @@
 /* 2 · Marquesina de servicios: los tres de la sección siguiente, rellenos; el resto, en contorno. Nunca más grande que el h2. */
 .svc-belt { position: relative; overflow: hidden; padding: 0 0 66px; }
 .svc-belt-row { display: flex; align-items: center; width: max-content; animation: svc-belt 90s linear infinite; }
-.svc-belt-row span { padding-inline: .34em; font: 600 clamp(26px, 3vw, 40px)/1.2 Poppins, Arial, sans-serif; letter-spacing: -.03em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.3px rgba(33, 37, 41, .34); }
-.svc-belt-row span.on { color: var(--ink); -webkit-text-stroke: 0; }
+.svc-belt-row span { padding-inline: .34em; font: 600 clamp(26px, 3vw, 40px)/1.2 Poppins, Arial, sans-serif; letter-spacing: -.03em; white-space: nowrap; color: var(--ink); }
 .svc-belt-row i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--action-gradient); }
 .svc-belt:focus-within .svc-belt-row, .svc-belt.is-paused .svc-belt-row { animation-play-state: paused; }
 .svc-belt .motion-pause { right: clamp(20px, 6.5vw, 150px); top: calc(50% - 33px); }
@@ -22,7 +21,6 @@
 
 @media (max-width: 650px) {
   .svc-belt { padding-bottom: 44px; }
-  .svc-belt-row span { -webkit-text-stroke-width: 1px; }
   .svc-belt-row i { width: 7px; height: 7px; }
   .svc-belt .motion-pause { top: calc(50% - 22px); }
 }

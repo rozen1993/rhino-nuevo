@@ -172,10 +172,15 @@
 .pres-marcas:focus-within .ps-belt, .pres-marcas.is-paused .ps-belt { animation-play-state: paused; }
 .pres-marcas .motion-pause { right: clamp(20px, 6.5vw, 150px); }
 @media (max-width: 650px) { .pres-marcas { padding-top: 32px; } }
-/* Logos en escala de grises (05-12-2026, decisión del dueño): solo en equipos con cursor; cada logo recupera su color al pasar
-   el cursor por encima (la cinta no se detiene). En celulares y tabletas, sin cursor, siempre en color. */
-@media (hover: hover) and (pointer: fine) {
-  .pres-marcas .ps-tile img { filter: grayscale(1); opacity: .65; transition: filter .35s, opacity .35s; }
-  .pres-marcas .ps-tile:hover img { filter: none; opacity: 1; }
+/* Logos siempre a todo color (06-12-2026, pedido del dueño: «quita la escala de grises, que recuperen su color»). Antes, del
+   05-12 al 06-12, iban en escala de grises en equipos con cursor (respaldo: rama respaldo/2026-12-06-antes-logos-color). */
+/* Logos un 25 % más grandes (06-12-2026, pedido del dueño): tarjeta de 210 px (antes 168) y 160 px en móvil (antes 128). La
+   duración crece en la misma proporción para que la cinta conserve su velocidad (unos 80 px por segundo). */
+.pres-marcas .ps-tile { width: 210px; margin-right: 22px; }
+.pres-marcas .ps-belt { animation-duration: calc(var(--n, 6) * 17.5s / 6); }
+@media (max-width: 650px) { .pres-marcas .ps-tile { width: 160px; margin-right: 15px; } }
+@media (prefers-reduced-motion: reduce) { .pres-marcas .ps-tile { margin: 0; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 901px) {
+  .pres-marcas .ps-belt { grid-template-columns: repeat(var(--cols, var(--n, 6)), minmax(0, 210px)); }
+  .pres-marcas .ps-tile { width: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .pres-marcas .ps-tile img { transition: none; } }

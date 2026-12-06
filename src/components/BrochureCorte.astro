@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+import MarquesinaServicios from './MarquesinaServicios.astro';
+import { dims, srcsetOf } from '../lib/dims.mjs';
+// Bloque del brochure + marquesina de servicios con un mismo fondo: «Corte de etalonaje» (06-12-2026, opción 3 de la ronda 17,
+// elegida por el dueño en visuales-claude/2026-12-06-fondo-brochure-r17/, hecha con Claudex y revisión cruzada de Codex).
+// La cobertura del escenario aparece a un lado en bruto (blanco y negro) y al otro ya etalonada. La línea del corte barre
+// despacio la escena, como al comparar el antes y el después en la sala de color. Sustituye a la pared LED B1 (respaldo en la
+// rama respaldo/2026-12-06-antes-corte-etalonaje). El movimiento es CSS (sin JavaScript): no se detiene con el cursor; se detiene
+// con el foco dentro del bloque o con el botón que aparece al tabular, y queda quieto con «reducir movimiento».
+// Bloque del brochure (02-12-2026, laboratorios 7–13 con Claudex): cuatro páginas reales del brochure en abanico (portada,
+// Producción audiovisual, Videos corporativos y Cobertura de foros) y la descarga de /Brochure.pdf.
+const PAGES = [29, 27, 25, 1];
+const page = (n: number, w: number) => `/media/brochure-p${n}-${w}.webp`;
+const ESCENA = '/media/p05-escena-1536.webp';
+const escena = { src: ESCENA, srcset: srcsetOf(['/media/p05-escena-900.webp', ESCENA]), sizes: '100vw', ...dims(ESCENA), loading: 'lazy' as const, decoding: 'async' as const, alt: '' };
+---
+<section id="brochure" class="brochure-corte" aria-labelledby="brochure-title" data-corte>
+  <div class="corte-fondo" aria-hidden="true">
+    <div class="corte">
+      <img class="corte-foto corte-color" {...escena}/>
+      <img class="corte-foto corte-bruto" {...escena}/>
+      <i class="corte-linea"></i>
+      <span class="corte-rotulo corte-rotulo-bruto">Bruto</span>
+      <span class="corte-rotulo corte-rotulo-etalonado">Etalonado</span>
+    </div>
+    <i class="corte-velo"></i>
+  </div>
+  <button type="button" class="motion-pause corte-pausa" aria-pressed="false" data-corte-pausa>Pausar el fondo animado</button>
+  <div class="brochure-band wrap">
+    <div class="brochure-fan" data-brochure-fan aria-hidden="true">
+      {PAGES.map((n, i) => (
+        <img class={`brochure-page bp${PAGES.length - i}`} src={page(n, 960)} srcset={srcsetOf([page(n, 480), page(n, 960)])}
+          sizes="(max-width: 900px) 300px, 440px" {...dims(page(n, 960))} loading="lazy" decoding="async" alt=""/>
+      ))}
+    </div>
+    <div class="brochure-copy">
+      <p class="brochure-kicker">Brochure</p>
+      <h2 id="brochure-title">Hacemos que tu marca destaque en un mundo digital<span class="presentation-accent" aria-hidden="true"></span></h2>
+      <p>Identidad corporativa, marketing digital, desarrollo web y producción audiovisual, con nuestro trabajo, en 31 páginas.</p>
+      <a class="action gradient-action brochure-download" href="/Brochure.pdf" data-fill>
+        <span>Descargar el brochure <small>PDF 8,8 MB</small></span><span class="action-arrow"><Icon name="down" size={22}/></span>
+      </a>
+    </div>
+  </div>
+  <MarquesinaServicios/>
+</section>
+<script>
+  // El abanico se abre al entrar en pantalla (con movimiento reducido o sin IntersectionObserver, ya abierto).
+  const fan = document.querySelector<HTMLElement>('[data-brochure-fan]');
+  if (fan) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) fan.classList.add('is-open');
+    else {
+      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { fan.classList.add('is-open'); io.disconnect(); } }), { threshold: .3 });
+      io.observe(fan);
+    }
+  }
+  // Botón (visible al tabular) para detener el corte.
+  document.querySelectorAll<HTMLElement>('[data-corte]').forEach(box => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-corte-pausa]');
+    btn?.addEventListener('click', () => {
+      const paused = box.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Reanudar el fondo animado' : 'Pausar el fondo animado';
+    });
+  });
+</script>

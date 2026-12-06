@@ -1,0 +1,48 @@
+/* ---------- Brochure + marquesina de servicios con fondo «Corte de etalonaje» (06-12-2026, ronda 17, opción 3) ----------
+   Componente src/components/BrochureCorte.astro. Laboratorio en visuales-claude/2026-12-06-fondo-brochure-r17/ (opciones.js, k 3).
+   La misma foto del escenario dos veces: debajo etalonada y encima en bruto (blanco y negro), recortada por una diagonal.
+   --x es la posición del corte (35 % ± 12 %, un vaivén de 26,4 s, igual que en el laboratorio); --d es la mitad de la inclinación.
+   El velo deja la escena entera detrás del abanico y una zona limpia detrás del título, el botón y la marquesina. */
+@property --x { syntax: '<percentage>'; inherits: true; initial-value: 35%; }
+.brochure-corte { position: relative; isolation: isolate; overflow: hidden; padding: 64px 0 52px; margin-bottom: 40px; background: #140c1b; }
+.corte-fondo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.corte { --d: 6%; position: absolute; inset: 0; animation: corte-barrido 13.2s ease-in-out infinite alternate; }
+.corte-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 50%; }
+.corte-color { filter: saturate(1.2) brightness(.95); }
+.corte-bruto { filter: grayscale(1) contrast(1.2) brightness(.8); clip-path: polygon(0 0, calc(var(--x) + var(--d)) 0, calc(var(--x) - var(--d)) 100%, 0 100%); }
+.corte-linea { position: absolute; inset: 0; background: #fff; opacity: .7;
+  clip-path: polygon(calc(var(--x) + var(--d) - 1px) 0, calc(var(--x) + var(--d) + 1px) 0, calc(var(--x) - var(--d) + 1px) 100%, calc(var(--x) - var(--d) - 1px) 100%); }
+.corte-rotulo { position: absolute; top: 18px; translate: -50% 0; font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #e6dfe9; opacity: .85; white-space: nowrap; }
+.corte-rotulo-bruto { left: calc(var(--x) + var(--d) - 64px); }
+.corte-rotulo-etalonado { left: calc(var(--x) + var(--d) + 72px); }
+@keyframes corte-barrido { from { --x: 23%; } to { --x: 47%; } }
+.brochure-corte:focus-within .corte, .brochure-corte.is-paused .corte { animation-play-state: paused; }
+.corte-velo { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #140c1b0d 0%, #140c1b0d 36%, #140c1bad 50%, #140c1bbd 100%), linear-gradient(0deg, #140c1bd1 0, #140c1b8c 15%, #140c1b00 32%); }
+.corte-pausa { top: 14px; right: 16px; translate: none; }
+.brochure-corte .brochure-band { position: relative; z-index: 1; padding-block: 0 52px; }
+.brochure-corte .brochure-copy h2, .brochure-corte .brochure-copy > p { color: #fff; }
+.brochure-corte .brochure-page { box-shadow: 0 24px 50px rgba(0, 0, 0, .6); }
+.brochure-corte .svc-belt { position: relative; z-index: 1; padding: 0; }
+/* Todos los servicios iguales, en blanco sólido (06-12-2026, pedido del dueño). */
+.brochure-corte .svc-belt-row span { color: #fff; }
+/* Separadores: seis puntos (2 filas de 3) con el degradado de la marca, como en el laboratorio. */
+.brochure-corte .svc-belt-row i { width: 15px; height: 10px; border-radius: 0; background: var(--action-gradient);
+  -webkit-mask: radial-gradient(circle, #000 1.7px, #0000 2.3px) 0 0 / 5px 5px; mask: radial-gradient(circle, #000 1.7px, #0000 2.3px) 0 0 / 5px 5px; }
+.brochure-corte .svc-belt .motion-pause { top: 50%; }
+@media (max-width: 900px) {
+  .corte-velo { background: linear-gradient(180deg, #140c1b0d 0, #140c1b1a 30%, #140c1bb8 42%, #140c1bc7 100%); }
+}
+@media (max-width: 650px) {
+  .brochure-corte { padding: 40px 0 34px; margin-bottom: 24px; }
+  /* En el celular la escena ocupa la parte de arriba (detrás del abanico); el texto queda sobre ciruela. */
+  .corte { --d: 3%; bottom: auto; height: 46%; }
+  .corte-foto { object-position: 55% 0; }
+  .corte-rotulo { top: 12px; }
+  .brochure-corte .brochure-band { padding-bottom: 36px; }
+  .brochure-corte .svc-belt-row i { width: 12px; height: 8px; -webkit-mask-size: 4px 4px; mask-size: 4px 4px;
+    -webkit-mask-image: radial-gradient(circle, #000 1.3px, #0000 1.8px); mask-image: radial-gradient(circle, #000 1.3px, #0000 1.8px); }
+  .brochure-corte .svc-belt .motion-pause { top: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corte { animation: none; }
+}

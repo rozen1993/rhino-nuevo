@@ -17,9 +17,13 @@ import { dims } from '../lib/dims.mjs';
 // 06-12 (pedido del dueño, «implementa el anterior para ver»): vuelve la versión apilada (mapfre-v2) para compararla; v3 se conserva.
 // 06-12 (pedido del dueño, «me gusta solo la palabra»): MAPFRE sin el emblema, solo la palabra del logo apilado (#be002f),
 // PNG de 420 × 60 (mapfre-v4). v2 (apilado) y v3 (emblema al costado) se conservan.
-const BRANDS = [['redinter-v2', 'Redinter'], ['elcomercio-v2', 'El Comercio'], ['bembos-v2', 'Bembos'],
-  ['mapfre-v4', 'MAPFRE'], ['popeyes-v2', 'Popeyes'], ['dunkin-v2', 'Dunkin'], ['esan-v2', 'Universidad ESAN'], ['rimac-v1', 'Rimac Seguros'],
-  ['papajohns-v2', "Papa John's"], ['mincetur-v1', 'Mincetur']];
+// 06-12 (pedido del dueño: «mejora la calidad de imagen de las marcas y hazlos un poco más grandes»): todos en alta resolución
+// (máx. 840 × 150). Vectores: Bembos, Dunkin y El Comercio (SVG de Wikimedia Commons; El Comercio con el amarillo #FFCB08 de
+// antes), MAPFRE y Rimac (sus SVG). Rehechos fielmente con Codex gpt-6.2-sol a partir del logo anterior: Popeyes, Papa John's,
+// Redinter, ESAN y Mincetur. Detalle en visuales-claude/2026-12-06-logos-hd/.
+const BRANDS = [['redinter-v3', 'Redinter'], ['elcomercio-v3', 'El Comercio'], ['bembos-v3', 'Bembos'],
+  ['mapfre-v5', 'MAPFRE'], ['popeyes-v3', 'Popeyes'], ['dunkin-v3', 'Dunkin'], ['esan-v3', 'Universidad ESAN'], ['rimac-v2', 'Rimac Seguros'],
+  ['papajohns-v3', "Papa John's"], ['mincetur-v2', 'Mincetur']];
 // Seis tandas: la cinta avanza una tanda por ciclo, así quedan cinco tandas (≈ 5.500 px) para cubrir cualquier pantalla.
 const belt = [0, 1, 2, 3, 4, 5].flatMap(copy => BRANDS.map(([key, name]) => ({ key, name, copy })));
 ---
