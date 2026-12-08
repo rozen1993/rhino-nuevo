@@ -6,6 +6,7 @@
 // o no declara el sitemap; una página publicada enlaza a otra que no se publica; o se generó una página no aprobada.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { FORMULARIO_SIN_PRIVACIDAD } from '../src/lib/formulario.mjs';
 
 const dir = process.argv[2];
 const origin = (process.env.RHINO_SITE_URL ?? '').replace(/\/$/, '');
@@ -83,7 +84,9 @@ if (existsSync(contacto)) {
   if (/data-consulta/.test(doc)) {
     if (!/data-envio="\/api\/consulta"/.test(doc)) fail('Contacto: el formulario no envía directo a info@ (faltan RHINO_SMTP_HOST, RHINO_SMTP_USER o RHINO_SMTP_PASS en el build)');
     if (!existsSync(new URL('../api/consulta.js', import.meta.url))) fail('Contacto: falta la función api/consulta.js');
-    if (!existsSync(fileFor('/politica-de-privacidad/'))) fail('Contacto: hay formulario pero la Política de privacidad no se publica');
+    // 06-12-2026: el dueño decidió publicar el formulario antes que la política (FORMULARIO_SIN_PRIVACIDAD).
+    if (!FORMULARIO_SIN_PRIVACIDAD && !existsSync(fileFor('/politica-de-privacidad/'))) fail('Contacto: hay formulario pero la Política de privacidad no se publica');
+    if (!existsSync(fileFor('/politica-de-privacidad/')) && /href="\/politica-de-privacidad\/"/.test(doc)) fail('Contacto: la casilla enlaza a una Política de privacidad que no se publica');
   }
 }
 

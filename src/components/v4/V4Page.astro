@@ -7,6 +7,7 @@ import Breadcrumbs from '../Breadcrumbs.astro';
 import Icon from '../Icon.astro';
 import PageLink from '../PageLink.astro';
 import { isLinkable } from '../../lib/content.mjs';
+import { FORMULARIO_SIN_PRIVACIDAD } from '../../lib/formulario.mjs';
 import Atmosphere from '../Atmosphere.astro';
 import ParticleField from '../ParticleField.astro';
 import LiveIcon from './LiveIcon.astro';
@@ -25,7 +26,10 @@ const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 // Contacto sin formulario (01-12-2026, auditoría final con Claudex): mientras la Política de privacidad (P35) no se publique,
 // el formulario no sale (opción A) y los textos que hablaban de él se sustituyen por los de la maqueta («sinFormulario»):
 // botón principal a WhatsApp y explicaciones para escribir por los canales. Al publicar P35 vuelve todo solo.
-const sinForm = layout.sinFormulario && !isLinkable('P35') ? layout.sinFormulario : null;
+// 06-12-2026: el dueño pide el formulario ya, sin esperar a P35 (FORMULARIO_SIN_PRIVACIDAD en lib/formulario.mjs).
+const privacidad = isLinkable('P35');
+const conFormulario = privacidad || FORMULARIO_SIN_PRIVACIDAD;
+const sinForm = layout.sinFormulario && !conFormulario ? layout.sinFormulario : null;
 const cta: string = sinForm?.cta ?? content.cta;
 const sections = sinForm?.sections
   ? content.sections.map((s: any, i: number) => (sinForm.sections[String(i)] ? { ...s, ...sinForm.sections[String(i)] } : s))
@@ -689,7 +693,7 @@ const STEPS = [
       // existen; su valor nunca llega al HTML. Sin ellas, el formulario prepara el mensaje para WhatsApp o correo.
       // Opción A: en producción el formulario solo sale si la Política de privacidad (P35) se publica; si no, quedan los canales.
       const direct = Boolean(process.env.RHINO_SMTP_HOST && process.env.RHINO_SMTP_USER && process.env.RHINO_SMTP_PASS);
-      const showForm = isLinkable('P35');
+      const showForm = conFormulario;
       const servicios = ['Cobertura de eventos', 'Streaming o podcast', 'Catering corporativo', 'Producción audiovisual', 'Fotografía o estudio', 'Otro o varios'];
       return (
       <section id="formulario" class:list={['v4-sec', b.bg]} aria-labelledby="formulario-titulo">
@@ -722,7 +726,7 @@ const STEPS = [
                 </div>
                 <label class="cf-f"><span>Referencias</span><input name="referencias" type="text" maxlength="300" placeholder="Un enlace o una descripción" /></label>
               </details>
-              <label class="cf-ok"><input name="privacidad" type="checkbox" required /><span>Acepto que Rhino use estos datos solo para responder mi consulta, según la <a href="/politica-de-privacidad/">política de privacidad</a>.</span></label>
+              <label class="cf-ok"><input name="privacidad" type="checkbox" required /><span>Acepto que Rhino use estos datos solo para responder mi consulta{privacidad ? <>, según la <a href="/politica-de-privacidad/">política de privacidad</a></> : null}.</span></label>
               <div class="cf-acts">
                 {direct ? (<>
                   <button class="action gradient-action" type="submit" value="send" disabled><span>Enviar consulta</span><span class="action-arrow"><Icon /></span></button>

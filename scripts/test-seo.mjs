@@ -249,7 +249,7 @@ test('production requires publication approval, not just a built page (05-12-202
 
 test('contact form mail function validates, blocks spam and never sends HTML (30-11-2026)', async () => {
   const { buildMail, createHandler, originAllowed } = await import('../api/_correo.js');
-  const good = { nombre: 'Ana', correo: 'ana@example.com', servicio: 'Catering corporativo', necesidad: 'Almuerzo para 40\npersonas', participantes: '40', privacidad: true, anuncio: true };
+  const good = { nombre: 'Ana', correo: 'ana@example.com', servicio: 'Catering corporativo', necesidad: 'Almuerzo para 40\npersonas', participantes: '40', privacidad: true, anuncio: true, t: 5000 };
   const built = buildMail(good);
   assert.equal(built.error, undefined);
   assert.match(built.mail.text, /Nombre: Ana[\s\S]*Participantes: 40[\s\S]*Almuerzo para 40\npersonas[\s\S]*anuncio de Google/);
@@ -260,6 +260,8 @@ test('contact form mail function validates, blocks spam and never sends HTML (30
   assert.match(buildMail({ ...good, necesidad: 'x'.repeat(1501) }).error, /largo/);
   assert.equal(buildMail({ ...good, botcheck: 'on' }).spam, true);
   assert(originAllowed('https://rhino.vercel.app', {}) && !originAllowed('https://otro.com', {}) && !originAllowed(undefined, {}));
+  assert(originAllowed('https://rhinoaudiovisuales.com', {}), 'sin RHINO_SITE_URL: el dominio oficial se acepta');
+  assert(!originAllowed('https://www.rhinoaudiovisuales.com.otro.com', {}));
   assert(originAllowed('https://www.rhinoaudiovisuales.com', { RHINO_SITE_URL: 'https://www.rhinoaudiovisuales.com' }));
 
   const env = { RHINO_SMTP_HOST: 'mail.example.com', RHINO_SMTP_USER: 'info@rhinoaudiovisuales.com', RHINO_SMTP_PASS: 'x' };
@@ -278,4 +280,56 @@ test('contact form mail function validates, blocks spam and never sends HTML (30
   assert.equal((await call(handler, { method: 'GET', headers: {} })).status, 405);
   assert.equal((await call(createHandler(() => ({ sendMail: async () => { throw new Error('smtp'); } }), env), req(good))).status, 502);
   assert.equal((await call(createHandler(() => null, {}), req(good))).status, 503);
+});
+
+test('contact form: copy, rate limit, duplicates and fill time (06-12-2026)', async () => {
+  const { createHandler, createGuard, smtpConfig, mailKeys, clientIp } = await import('../api/_correo.js');
+  const env = { RHINO_SMTP_HOST: 'mail.example.com', RHINO_SMTP_USER: 'info@rhinoaudiovisuales.com', RHINO_SMTP_PASS: 'x', RHINO_MAIL_COPIA: ' prueba@example.com , no-valido, ' };
+  assert.deepEqual(smtpConfig(env).copia, ['prueba@example.com'], 'copia: solo correos válidos');
+  assert.deepEqual(smtpConfig({ ...env, RHINO_MAIL_COPIA: '' }).copia, []);
+  assert.equal(smtpConfig(env).from, 'info@rhinoaudiovisuales.com', 'sin RHINO_MAIL_FROM: el usuario SMTP');
+  assert.equal(smtpConfig({ ...env, RHINO_SMTP_USER: 'resend', RHINO_MAIL_FROM: 'info@rhinoaudiovisuales.com' }).from, 'info@rhinoaudiovisuales.com', 'Resend: remitente propio');
+  assert.equal(smtpConfig({ ...env, RHINO_SMTP_USER: 'resend' }).from, 'info@rhinoaudiovisuales.com', 'usuario que no es correo: cae al destino');
+  assert.equal(clientIp({ 'x-forwarded-for': '1.2.3.4, 10.0.0.1' }), '1.2.3.4');
+  assert.equal(clientIp({ 'x-real-ip': '5.6.7.8', 'x-forwarded-for': '1.2.3.4' }), '5.6.7.8');
+  assert(!mailKeys({ correo: 'a@b.co', necesidad: 'hola' }, '1.1.1.1').some(k => k.includes('hola')), 'la huella no guarda el texto');
+
+  let clock = 1_000_000;
+  const guard = createGuard(undefined, () => clock);
+  const sent = [];
+  let fail = false;
+  const handler = createHandler(() => ({ sendMail: async mail => { if (fail) throw new Error('smtp'); sent.push(mail); } }), env, guard);
+  const call = async (body, ip = '1.1.1.1') => { const out = {}; const res = { status(c) { out.status = c; return res; }, setHeader(k, v) { (out.headers ??= {})[k] = v; return res; }, json(d) { out.body = d; } };
+    await handler({ method: 'POST', headers: { origin: 'https://rhino.vercel.app', 'x-forwarded-for': ip }, body }, res); return out; };
+  const base = { nombre: 'Ana', correo: 'ana@example.com', necesidad: 'Consulta 1', privacidad: true, t: 5000 };
+
+  assert.equal((await call({ ...base, t: 800 })).body.ok, true);
+  assert.equal(sent.length, 0, 'llenado en menos de 3 s: no se envía');
+  assert.equal((await call({ ...base, t: undefined })).body.ok, true);
+  assert.equal(sent.length, 0, 'sin tiempo de llenado: no se envía');
+
+  assert.deepEqual((await call({ ...base, idem: 'clave-0001' })).body, { ok: true });
+  assert.deepEqual(sent[0].bcc, ['prueba@example.com'], 'la copia va en copia oculta');
+  assert.equal(sent[0].to, 'info@rhinoaudiovisuales.com');
+  assert.equal(sent[0].from, '"Web de Rhino" <info@rhinoaudiovisuales.com>');
+  assert.deepEqual((await call({ ...base, idem: 'clave-0001' })).body, { ok: true, repetido: true }, 'misma clave: no se reenvía');
+  assert.deepEqual((await call({ ...base, idem: 'clave-0002' })).body, { ok: true, repetido: true }, 'mismo contenido con otra clave: no se reenvía');
+  assert.equal(sent.length, 1);
+
+  fail = true;
+  assert.equal((await call({ ...base, necesidad: 'Consulta 2', idem: 'clave-0003' })).status, 502);
+  fail = false;
+  assert.deepEqual((await call({ ...base, necesidad: 'Consulta 2', idem: 'clave-0003' })).body, { ok: true }, 'tras un fallo, el reintento sí se envía');
+  assert.equal(sent.length, 2);
+
+  const limited = await call({ ...base, necesidad: 'Consulta 3', idem: 'clave-0004' });
+  assert.equal(limited.status, 429, 'cuarto intento de la misma IP en 10 minutos: límite');
+  assert(Number(limited.headers['Retry-After']) > 0);
+  assert.equal((await call({ ...base, necesidad: 'Consulta 3', idem: 'clave-0004' }, '2.2.2.2')).status, 200, 'otra IP sí puede');
+  clock += 10 * 60_000 + 1;
+  assert.equal((await call({ ...base, necesidad: 'Consulta 4', idem: 'clave-0005' })).status, 200, 'pasada la ventana, la IP vuelve a poder');
+
+  const g2 = createGuard({ porIp: 99, ventanaIp: 60_000, total: 2, ventanaTotal: 60_000, repetido: 60_000, minMs: 3000 }, () => 0);
+  assert.equal(g2.take('a'), 0); assert.equal(g2.take('b'), 0); assert(g2.take('c') > 0, 'tope total por instancia');
+  g2.start(['k:x']); assert.equal(g2.seen(['k:x']), 'en-curso'); g2.finish(['k:x'], false); assert.equal(g2.seen(['k:x']), null);
 });

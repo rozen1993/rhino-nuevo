@@ -8,6 +8,8 @@ import { AD_NOTE, fromGoogleAd } from './anuncio';
 const WA = 'https://wa.me/51965683542?text=';
 const MAIL = 'info@rhinoaudiovisuales.com';
 const LABELS: [string, string][] = [['servicio', 'Servicio'], ['fecha', 'Fecha'], ['lugar', 'Lugar'], ['participantes', 'Participantes'], ['referencias', 'Referencias']];
+// Clave de cada consulta (06-12-2026): el servidor la usa para no mandar dos veces la misma consulta (doble clic o reintento).
+const newKey = () => (crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
 const NAMES: Record<string, string> = { nombre: 'tu nombre', correo: 'un correo válido', necesidad: 'qué necesitas', participantes: 'un número de participantes válido', privacidad: 'la casilla de privacidad' };
 
 document.querySelectorAll<HTMLFormElement>('form[data-consulta]').forEach(form => {
@@ -16,14 +18,19 @@ document.querySelectorAll<HTMLFormElement>('form[data-consulta]').forEach(form =
   const out = form.querySelector<HTMLTextAreaElement>('.cf-out');
   const say = (text: string) => { if (status) status.textContent = text; };
   let last = '';
+  // Clave de envío: se mantiene mientras no se edite el formulario, así un reintento no duplica la consulta.
+  let idem = '';
+  // Hora en que el formulario quedó listo: el servidor descarta los envíos hechos en menos de 3 segundos (robots).
+  const ready = performance.now();
   // Un campo obligatorio con solo espacios no cuenta como completado.
   const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required]:not([type=checkbox]), textarea[required]'));
   const trimCheck = (el: HTMLInputElement | HTMLTextAreaElement) => el.setCustomValidity(el.value.length && !el.value.trim() ? 'Escribe algo más que espacios.' : '');
   fields.forEach(el => el.addEventListener('input', () => trimCheck(el)));
   // Al editar cualquier campo, el mensaje preparado deja de valer: no se puede copiar una versión anterior.
   const forget = () => { last = ''; if (copy) copy.hidden = true; if (out) { out.hidden = true; out.value = ''; } };
-  form.addEventListener('input', event => { if (event.target !== out) forget(); });
-  form.addEventListener('change', event => { if (event.target !== out) forget(); });
+  // Editar también cambia la consulta: la siguiente lleva una clave nueva.
+  form.addEventListener('input', event => { if (event.target !== out) { forget(); idem = ''; } });
+  form.addEventListener('change', event => { if (event.target !== out) { forget(); idem = ''; } });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -53,13 +60,14 @@ document.querySelectorAll<HTMLFormElement>('form[data-consulta]').forEach(form =
       buttons.forEach(b => { b.disabled = true; });
       say('Enviando tu consulta…');
       const correo = value('correo');
+      if (!idem) idem = newKey();
       const fields = Object.fromEntries(['nombre', 'correo', 'servicio', 'necesidad', 'fecha', 'lugar', 'participantes', 'referencias'].map(name => [name, value(name)]));
       fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...fields, privacidad: data.get('privacidad') === 'on', anuncio: fromGoogleAd(), botcheck: data.get('botcheck') ? 'on' : '' }),
+        body: JSON.stringify({ ...fields, privacidad: data.get('privacidad') === 'on', anuncio: fromGoogleAd(), botcheck: data.get('botcheck') ? 'on' : '', idem, t: Math.round(performance.now() - ready) }),
       }).then(r => r.json()).then(result => {
         if (!result?.ok) throw new Error('rechazado');
-        form.reset(); form.classList.remove('cf-tried'); last = '';
+        form.reset(); form.classList.remove('cf-tried'); last = ''; idem = '';
         say(`Listo: tu consulta se envió a Rhino. Te responderemos a ${correo}.`);
       }).catch(() => {
         if (copy) copy.hidden = false;
