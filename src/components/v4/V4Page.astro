@@ -17,6 +17,7 @@ import cases from '../../data/cases.json';
 import { getPage, getShortName } from '../../lib/seo.mjs';
 import { iconFor, ICONS } from '../../lib/iconos.mjs';
 import '../../styles/escena.css';
+import '../../styles/senal.css';
 
 const { page, content, layout } = Astro.props;
 const IC = ICONS as Record<string, string>;
@@ -185,6 +186,45 @@ const STEPS = [
             <span class="xv-ui" aria-hidden="true"><span class="xv-c tl"></span><span class="xv-c tr"></span><span class="xv-c bl"></span><span class="xv-c br"></span>{b.live ? <span class="xv-onair"><i></i>EN VIVO</span> : b.mode === 'photo' ? <span class="xv-rec xv-photo">1/160 · F4 · ISO 200</span> : <span class="xv-rec"><i></i>REC</span>}{b.mode === 'photo' ? <span class="xv-tc">[<span data-shots>36</span>]</span> : <span class="xv-tc" data-tc>00:00:00:00</span>}<span class="xv-focus"></span></span>
             <span class="xv-hatch" aria-hidden="true"></span>
           </figure>
+        </div>
+      </section>);
+    // Streaming y podcast (P06), opción B de la ronda 20 (08-12-2026), con Streaming pulido según la C de la ronda 21: el cable que se dibuja
+    // con el scroll (animación 25) baja junto al texto y une Captura, Realización y Salida; en Podcast, un visor REC salta entre cinco fotos (animación 10). Ver scripts/senal.ts.
+    if (b.type === 'senal') return (
+      <section id={id} class:list={['v4-sec', b.bg]} data-live-group>
+        <div class="wrap sn-int">
+          <div class="v4-copy"><Heading text={s.title} />{[...introFirst(k), ...s.paragraphs].map((p: string) => <p>{p}</p>)}
+            {s.items.length > 0 && <ul class="xv-list">{s.items.map((it: string) => { const x = listItem(it); return (
+              <li><svg class="v4-tick" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#v4-brand)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.check} /></svg><p>{x.t && <strong>{x.t}:</strong>} {x.d}</p></li>); })}</ul>}
+            <SeeAlso links={s.links} /></div>
+          <div>
+            <p class="sn-label">{b.label}</p>
+            <div class="sn-row" data-cable>
+              {b.stations.map((t: any) => (
+                <article class="sn-st" data-st>
+                  <div class="sn-ph" data-anchor>
+                    <img class="g" src={media(t.image, t.size)} {...dims(media(t.image, t.size))} alt="" loading="lazy" decoding="async" />
+                    <img class="c" src={media(t.image, t.size)} {...dims(media(t.image, t.size))} alt={t.alt} loading="lazy" decoding="async" />
+                  </div>
+                  <div><span class="sn-led" aria-hidden="true"><i></i>{t.led}</span><h3>{t.title}</h3><p>{t.text}</p></div>
+                </article>))}
+            </div>
+          </div>
+        </div>
+      </section>);
+    if (b.type === 'podgal') return (
+      <section id={id} class:list={['v4-sec v4-text', b.bg]}>
+        <div class="wrap">
+          <div class="section-heading"><Heading text={s.title} /><div>{[...introFirst(k), ...s.paragraphs].map((p: string) => <p>{p}</p>)}<SeeAlso links={s.links} /></div></div>
+          <div class="pg-grid" data-visor={b.auto}>
+            {b.tiles.map((t: any, j: number) => (
+              <button type="button" class:list={[j === 0 && 'on']} aria-pressed={j === 0 ? 'true' : 'false'}>
+                <img src={media(t.image, t.sizes.at(-1))} srcset={srcset(t.image, t.sizes)} sizes={j === 0 ? '(max-width: 800px) 100vw, 480px' : '(max-width: 800px) 50vw, 360px'}
+                  {...dims(media(t.image, t.sizes.at(-1)))} alt={t.alt} loading="lazy" decoding="async" />
+                <span class="pg-lbl">{t.label}</span>
+              </button>))}
+            <div class="pg-vf" aria-hidden="true"><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="tc">00:00:00:00</span><span class="tag"><i></i>{b.tag}</span><span class="ctr"></span></div>
+          </div>
         </div>
       </section>);
     // Diseño «escena» en Catering (26-11-2026): los formatos como momentos de la jornada. Cada foto se «ilumina» al aparecer
@@ -917,3 +957,4 @@ const STEPS = [
 <script src="../../scripts/fotogramas-camara.ts"></script>
 <script src="../../scripts/consulta.ts"></script>
 <script src="../../scripts/bloques-servicio.ts"></script>
+<script src="../../scripts/senal.ts"></script>

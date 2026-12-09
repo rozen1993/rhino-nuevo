@@ -1,0 +1,86 @@
+/* Streaming y podcast (P06), opción B de la ronda 20 elegida el 08-12-2026 (visuales-claude/2026-12-08-streaming-10-25).
+   sn-* · animación 25 «Cable que se dibuja» en Streaming, con la C de la ronda 21 (cable junto al texto) y, desde el 09-12-2026,
+         la C de la ronda 22 «Tally y cable» (visuales-claude/2026-12-08-senal-pulido-r22, Claudex): ruta punteada, conectores,
+         fotos en blanco y negro que alternan de lado, barra tally roja y esquinas de visor al llegar la señal. Por pedido del
+         dueño, el cable va sin la funda oscura del laboratorio: solo la línea de degradado.
+   pg-* · animación 10 «Visor que salta de foto en foto» en Podcast: un visor REC viaja entre cinco fotos (FLIP de 650 ms).
+   Valores copiados del laboratorio; el movimiento está en scripts/senal.ts. */
+.sn-int { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 84px); align-items: start; }
+.sn-label { display: flex; align-items: center; gap: 12px; margin: 6px 0 38px; color: #6f6b78; font: 700 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+.sn-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(105deg, #fe802d, #fe0840 35%, #ac0bd9); }
+
+/* Cable: ruta prevista punteada, línea de degradado, conectores y punto con halo */
+.sn-row { position: relative; display: grid; grid-template-columns: 1fr; gap: 58px; }
+.sn-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sn-bg { stroke: #d9d1e1; stroke-dasharray: .1 11; }
+/* Pulsos blancos en los tramos ya recorridos (la máscara la mueve senal.ts; 09-12: antes solo con el cable completo) */
+.sn-row.sn-ready .sn-flow { stroke: #fff; stroke-dasharray: 1 16; stroke-width: 1.5; animation: sn-flow 1.1s linear infinite; }
+@keyframes sn-flow { to { stroke-dashoffset: -17; } }
+.sn-dot { fill: #fe0840; stroke: #fff; stroke-width: 2.5; transition: opacity .2s; }
+.sn-halo { fill: #fe084026; transform-box: fill-box; transform-origin: center; animation: sn-halo 1.4s ease-out infinite; transition: opacity .2s; }
+@keyframes sn-halo { from { transform: scale(.5); fill-opacity: 1; } to { transform: scale(1.6); fill-opacity: 0; } }
+.sn-port { fill: #fff; stroke: #c9c0d2; stroke-width: 3; transition: fill .3s, stroke .3s; }
+.sn-port.lit { fill: #fe0840; stroke: #fff; } /* sin aro oscuro (pedido del dueño, 09-12) */
+
+/* Estaciones: foto y texto sin caja; la foto alterna de lado */
+.sn-st { position: relative; z-index: 1; display: grid; grid-template-columns: 54% 1fr; gap: 24px; align-items: center; width: 92%; color: var(--ink); }
+.sn-st:nth-of-type(2) { margin-left: 8%; grid-template-columns: 1fr 54%; }
+.sn-st:nth-of-type(2) > .sn-ph { order: 2; }
+.sn-ph { position: relative; overflow: hidden; border-radius: 10px; aspect-ratio: 4 / 3; background: #e9e5ee; box-shadow: 0 24px 46px -30px #2a1b3a80; }
+.sn-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sn-ph img.g { filter: grayscale(1) contrast(1.08) brightness(.98); }
+.sn-ph img.c { clip-path: inset(0 0 100% 0); transition: clip-path .9s cubic-bezier(.65, 0, .35, 1); }
+.sn-st.on .sn-ph img.c { clip-path: inset(0 0 0 0); }
+/* Tally: barra superior que pasa de gris a rojo encendido */
+.sn-ph::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 4px; background: #00000033; transition: background .35s, box-shadow .35s; }
+.sn-st.on .sn-ph::before { background: #ff2c40; box-shadow: 0 0 14px 2px #ff2c40aa; }
+/* Esquinas de visor que se cierran sobre la foto encendida */
+.sn-ph::after { content: ''; position: absolute; inset: 12px; z-index: 2; pointer-events: none; opacity: 0; transform: scale(1.08); transition: opacity .5s .35s, transform .7s .35s cubic-bezier(.2, .7, .1, 1);
+  background: linear-gradient(#fff, #fff) 0 0 / 12px 2px, linear-gradient(#fff, #fff) 0 0 / 2px 12px, linear-gradient(#fff, #fff) 100% 0 / 12px 2px, linear-gradient(#fff, #fff) 100% 0 / 2px 12px,
+    linear-gradient(#fff, #fff) 0 100% / 12px 2px, linear-gradient(#fff, #fff) 0 100% / 2px 12px, linear-gradient(#fff, #fff) 100% 100% / 12px 2px, linear-gradient(#fff, #fff) 100% 100% / 2px 12px;
+  background-repeat: no-repeat; filter: drop-shadow(0 1px 2px #0008); }
+.sn-st.on .sn-ph::after { opacity: 1; transform: none; }
+/* Etiqueta en el texto, con su luz */
+.sn-led { display: inline-flex; gap: 6px; align-items: center; margin-bottom: 12px; color: #716b79; font: 700 10.5px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .16em; transition: color .4s; }
+.sn-led i { width: 8px; height: 8px; border-radius: 50%; background: #cfc8d6; transition: background .4s, box-shadow .4s; }
+.sn-st.on .sn-led { color: var(--ink); } .sn-st.on .sn-led i { background: #ff2c40; box-shadow: 0 0 6px #ff2c40aa; }
+.sn-st h3 { margin: 0 0 8px; font: 700 22px/1.2 var(--display); letter-spacing: -.015em; }
+.sn-st p { margin: 0; color: #57545f; font-size: 15px; line-height: 1.55; }
+/* Sin JavaScript, o antes de que cargue, las fotos se ven completas y con su visor */
+.sn-row:not(.sn-ready) .sn-ph img.c { clip-path: none; }
+.sn-row:not(.sn-ready) .sn-ph::after { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .sn-row .sn-flow, .sn-halo { animation: none; } .sn-halo { opacity: 0 !important; } .sn-ph::after { transition: none; } }
+
+/* Visor que salta */
+.pg-grid { position: relative; display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 210px 210px; gap: 10px; margin-top: clamp(40px, 5vw, 60px); }
+.pg-grid > button { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 6px; background: #000; text-align: left; cursor: pointer; box-shadow: 0 20px 40px -24px #2a1b3a80; }
+.pg-grid > button:nth-child(1) { grid-row: span 2; }
+.pg-grid > button img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.6) saturate(.75); transition: filter .5s, transform 1.2s cubic-bezier(.2, .7, .1, 1); }
+.pg-grid > button.on img { filter: none; transform: scale(1.04); }
+.pg-lbl { position: absolute; left: 10px; bottom: 9px; z-index: 2; display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 3px; background: rgba(0, 0, 0, .5); color: #fff;
+  font: 700 10px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; transition: background .3s; }
+.pg-grid > button.on .pg-lbl { background: #e8122d; }
+.pg-vf { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+.pg-vf .c { position: absolute; width: 26px; height: 26px; border: 0 solid #fff; }
+.pg-vf .c:nth-child(1) { left: 8px; top: 8px; border-width: 3px 0 0 3px; } .pg-vf .c:nth-child(2) { right: 8px; top: 8px; border-width: 3px 3px 0 0; }
+.pg-vf .c:nth-child(3) { left: 8px; bottom: 8px; border-width: 0 0 3px 3px; } .pg-vf .c:nth-child(4) { right: 8px; bottom: 8px; border-width: 0 3px 3px 0; }
+.pg-vf .tag { position: absolute; top: 14px; right: 42px; display: inline-flex; gap: 6px; align-items: center; color: #fff; font: 700 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .12em; }
+.pg-vf .tag i { width: 8px; height: 8px; border-radius: 50%; background: #ff2c40; animation: pg-blink 1.2s steps(2, start) infinite; }
+.pg-vf .tc { position: absolute; left: 42px; top: 15px; color: #fff; font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; text-shadow: 0 1px 4px #000; }
+.pg-vf .ctr { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 1.5px solid #ffffffaa; border-radius: 50%; }
+.pg-vf.narrow .tc { display: none; } .pg-vf.narrow .tag { right: 34px; }
+@keyframes pg-blink { to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .pg-vf .tag i { animation: none; } }
+
+@media (max-width: 880px) { .sn-int { grid-template-columns: 1fr; gap: 44px; } }
+@media (max-width: 800px) {
+  .sn-row { gap: 44px; }
+  .sn-st:nth-of-type(n) { width: 100%; margin-left: 0; grid-template-columns: 46% 1fr; gap: 14px; }
+  .sn-st:nth-of-type(2) > .sn-ph { order: 0; }
+  .sn-row > .sn-st:nth-of-type(2) { width: calc(100% - 16px); margin-left: 16px; }
+  .sn-st h3 { font-size: 18px; } .sn-st p { font-size: 14px; }
+  .sn-led { margin-bottom: 8px; font-size: 9.5px; }
+  .sn-ph::after { inset: 8px; }
+  .pg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 120px 120px; gap: 8px; }
+  .pg-grid > button:nth-child(1) { grid-row: span 1; grid-column: span 2; }
+}
