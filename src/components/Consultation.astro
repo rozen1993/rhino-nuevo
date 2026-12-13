@@ -1,7 +1,6 @@
 ---
 // Cierre del inicio. Desde el 13-12-2026 la comanda reemplaza los tres pasos con la línea ondulada; el título y el texto de la ficha se conservan.
 import home from '../data/home.json';
-import Icon from './Icon.astro';
 import Comanda from './v4/Comanda.astro';
 const section = home.sections[4];
 const opciones = [['Cobertura de eventos', 'camera'], ['Streaming y podcast', 'radio'], ['Catering', 'platter'], ['Producción audiovisual', 'film'], ['Fotografía', 'image']];
@@ -10,8 +9,6 @@ const opciones = [['Cobertura de eventos', 'camera'], ['Streaming y podcast', 'r
   <div class="wrap"><div class="section-tick" aria-hidden="true"></div><h2 id="consultation-title">{section.title}</h2>{section.paragraphs.map(p => <p class="consultation-intro">{p}</p>)}</div>
   <Comanda opciones={opciones} vacio="Hola, Rhino. Quiero consultar un proyecto." inicio="Hola, Rhino. Quiero consultar por:"
     texto="Marca lo que necesitas. Puedes elegir varias opciones." ejemplo="Por ejemplo, video con dron" boton="Consultar por WhatsApp"
-    correo="mailto:info@rhinoaudiovisuales.com?subject=Consulta%20de%20proyecto">
-    <a class="inline-action" href="/contacto/">Cuéntanos tu proyecto <Icon size={18} /></a>
-  </Comanda>
+    correo="/contacto/#formulario" />
 </section>
 <script src="../scripts/comanda.ts"></script>

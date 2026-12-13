@@ -36,7 +36,8 @@ const cta: string = sinForm?.cta ?? layout.cta ?? content.cta;
 const sections = sinForm?.sections
   ? content.sections.map((s: any, i: number) => (sinForm.sections[String(i)] ? { ...s, ...sinForm.sections[String(i)] } : s))
   : content.sections;
-const mail = 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURIComponent(`Consulta: ${page.h1}`);
+// «Escribir por correo» lleva al formulario de Contacto (pedido del dueño, 13-12-2026), que llega a info@. Sin formulario, abre el correo.
+const mail = conFormulario ? '/contacto/#formulario' : 'mailto:info@rhinoaudiovisuales.com?subject=' + encodeURIComponent(`Consulta: ${page.h1}`);
 // Destino del botón principal: WhatsApp salvo que la maqueta indique otro (Contacto lleva al formulario de la misma página).
 const ctaHref = sinForm ? wa : (layout.ctaHref ?? wa);
 const ctaExt = ctaHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
