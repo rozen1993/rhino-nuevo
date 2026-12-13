@@ -1,9 +1,10 @@
 ---
-// Nació en Catering como «¿Qué necesitas cotizar?»; desde el 13-12-2026 también en Inicio, Cobertura, Streaming y Organización, cada una con sus opciones.
+// Nació en Catering como «¿Qué necesitas cotizar?»; desde el 13-12-2026 también en Inicio y en todas las páginas de servicios, cada una con sus opciones.
 // opción 2 «La comanda», elegida por el dueño el 13-12-2026 con la opción «Otro» añadida a su pedido.
 // Laboratorio: visuales-claude/2026-12-12-catering-cotizar/r2 (sala catering-cotizar-r2). Las opciones salen de la maqueta (layout.comanda).
 // El ticket muestra el mismo mensaje que abre WhatsApp; lo arma scripts/comanda.ts. Los datos no se guardan ni se envían a la web.
 import Heading from './Heading.astro';
+import SeeAlso from './SeeAlso.astro';
 import Icon from '../Icon.astro';
 import { ICONS } from '../../lib/iconos.mjs';
 import '../../styles/comanda.css';
@@ -15,9 +16,15 @@ interface Props {
   /** Sin título: la sección que la contiene ya trae el suyo (Inicio) */
   titulo?: string; texto?: string;
   pregunta?: string; ejemplo?: string; boton?: string; correo?: string;
+  /** Texto del «+» de los campos de «Otro» */
+  anadir?: string;
+  /** Línea del mensaje si marcan «Otro» y no escriben nada */
+  otro?: string;
+  /** «Ver también» del cierre de la ficha que la comanda reemplaza */
+  enlaces?: [string, string][];
 }
 const { opciones, vacio, inicio, titulo, texto = 'Marca lo que quieres cotizar. Puedes elegir varias opciones.',
-  pregunta = '¿Qué servicio necesitas?', ejemplo, boton = 'Cotizar por WhatsApp', correo } = Astro.props as Props;
+  pregunta = '¿Qué servicio necesitas?', ejemplo = 'Escríbelo aquí', boton = 'Cotizar por WhatsApp', correo, anadir = 'Añadir otro servicio', otro = 'Otro servicio', enlaces = [] } = Astro.props as Props;
 const IC = ICONS as Record<string, string>;
 const Caja = titulo ? 'section' : 'div';
 const DIBUJO: Record<string, string> = {
@@ -29,7 +36,7 @@ const DIBUJO: Record<string, string> = {
 };
 const trazo = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
-<Caja id="cotizar" class:list={['cm', titulo ? 'v4-sec bg-w' : 'cm-suelta']} data-comanda data-inicio={inicio}>
+<Caja id="cotizar" class:list={['cm', titulo ? 'v4-sec bg-w' : 'cm-suelta']} data-comanda data-inicio={inicio} data-otro={otro}>
   <form class="wrap cm-in" novalidate>
     <div class="xf-head cm-cab">{titulo && <Heading text={titulo} />}<p>{texto}</p></div>
     <fieldset class="cm-ops"><legend class="cm-sr">Opciones para tu mensaje</legend>
@@ -40,7 +47,7 @@ const trazo = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strok
       <div class="cm-otro" id="cm-otro" hidden>
         <label for="cm-otro-1">{pregunta}</label>
         <div data-filas><div class="cm-fila"><input id="cm-otro-1" name="otro" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder={ejemplo} /></div></div>
-        <button type="button" class="cm-masotro"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--brand-pink)" /><path d="M13 7.5v11M7.5 13h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /></svg>Añadir otro servicio</button>
+        <button type="button" class="cm-masotro"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--brand-pink)" /><path d="M13 7.5v11M7.5 13h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /></svg>{anadir}</button>
       </div>
     </fieldset>
     <div class="cm-p">
@@ -49,5 +56,6 @@ const trazo = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strok
       {correo && <p class="cm-correo"><a class="inline-action" href={correo}>Escribir por correo <Icon size={18} /></a></p>}
       <span class="cm-sr" id="cm-mensaje">Abre WhatsApp con el mensaje: {vacio}</span>
     </div>
+    <SeeAlso links={enlaces} />
   </form>
 </Caja>

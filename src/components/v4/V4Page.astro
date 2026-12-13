@@ -936,8 +936,8 @@ const STEPS = [
       <svg class="v4-bottom-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" opacity=".22" d="M0 0C480 20 660 118 1440 2V90H0Z"/><path fill="#fff" opacity=".38" d="M0 30C550 80 880 108 1440 22V90H0Z"/><path fill="#fff" d="M0 48C550 110 1040 98 1440 46V90H0Z"/></svg>
     </section>)}
 
-  {/* 13-12-2026: la comanda reemplaza el cierre, por decisión del dueño (Catering; después Cobertura, Streaming y Organización) */}
-  {layout.comanda && <Comanda {...layout.comanda} correo={layout.comanda.correo ? mail : undefined} />}
+  {/* 13-12-2026: la comanda reemplaza el cierre, por decisión del dueño (Catering; después, las demás páginas de servicios). Conserva los «Ver también»; a Contacto ya lleva «Escribir por correo» */}
+  {layout.comanda && <Comanda {...layout.comanda} correo={layout.comanda.correo ? mail : undefined} enlaces={(layout.comanda.portada ? [] : closing?.links ?? []).filter(([id]: string[]) => id !== 'P33')} />}
   {closing && !layout.comanda && (
     <section class="v4-close" aria-labelledby="v4-close-title">
       <div class="wrap v4-close-grid">

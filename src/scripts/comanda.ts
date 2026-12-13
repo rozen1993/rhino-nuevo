@@ -1,4 +1,4 @@
-// «La comanda» (Catering, 13-12-2026; después Inicio, Cobertura, Streaming y Organización). Arma el mensaje de WhatsApp con lo que la persona marca y lo imprime línea por línea.
+// «La comanda» (Catering, 13-12-2026; después Inicio y las demás páginas de servicios). Arma el mensaje de WhatsApp con lo que la persona marca y lo imprime línea por línea.
 // Los datos se quedan en la página: solo viajan en el enlace de WhatsApp cuando la persona lo abre.
 import { AD_NOTE, fromGoogleAd } from './anuncio';
 
@@ -36,7 +36,7 @@ if (s) {
   const f = $<HTMLFormElement>('form'), a = $<HTMLAnchorElement>('a.action'), caja = $('[data-lineas]'), area = $('.cm-area'), hoja = $('.cm-hoja');
   const sr = $('#cm-mensaje'), cajaOtro = $('.cm-otro');
   const hayOtro = campo('hayotro');
-  const filas = $('[data-filas]'), masOtro = $<HTMLButtonElement>('.cm-masotro'), MAX_OTROS = 6;
+  const filas = $('[data-filas]'), masOtro = $<HTMLButtonElement>('.cm-masotro'), MAX_OTROS = 6, OTRO = s.dataset.otro ?? 'Otro servicio';
   const otros = () => Array.from(filas.querySelectorAll('input'));
   const nota = fromGoogleAd() ? AD_NOTE : '';
   const vacio = caja.textContent ?? '';
@@ -44,8 +44,8 @@ if (s) {
 
   const lineas = () => {
     const tipos = Array.from(s.querySelectorAll<HTMLInputElement>('[name=tipo]:checked'), i => i.value);
-    // «Otro»: entra lo que la persona escribe; si lo deja vacío, se pide como «Otro servicio»
-    if (hayOtro.checked) { const escritos = otros().map(i => limpio(i.value)).filter(Boolean); tipos.push(...(escritos.length ? escritos : ['Otro servicio'])); }
+    // «Otro»: entra lo que la persona escribe; si lo deja vacío, se pide como «Otro servicio» (o lo que diga data-otro)
+    if (hayOtro.checked) { const escritos = otros().map(i => limpio(i.value)).filter(Boolean); tipos.push(...(escritos.length ? escritos : [OTRO])); }
     return tipos.length ? [s.dataset.inicio ?? vacio, ...tipos.map(x => '• ' + x)] : [vacio];
   };
 
@@ -86,9 +86,9 @@ if (s) {
   const sumar = () => {
     if (otros().length >= MAX_OTROS) return;
     const fila = document.createElement('div'), i = otros()[0].cloneNode() as HTMLInputElement, x = document.createElement('button');
-    fila.className = 'cm-fila'; x.type = 'button'; x.className = 'cm-quitar'; x.setAttribute('aria-label', 'Quitar este servicio');
+    fila.className = 'cm-fila'; x.type = 'button'; x.className = 'cm-quitar'; x.setAttribute('aria-label', 'Quitar: ' + OTRO);
     x.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
-    i.removeAttribute('id'); i.value = ''; i.placeholder = 'Otro servicio'; i.setAttribute('aria-label', 'Otro servicio que necesitas');
+    i.removeAttribute('id'); i.value = ''; i.placeholder = OTRO; i.setAttribute('aria-label', OTRO);
     x.addEventListener('click', () => { fila.remove(); masOtro.hidden = false; hacer(); otros().at(-1)!.focus({ preventScroll: true }); });
     fila.append(i, x); filas.append(fila); i.focus();
     masOtro.hidden = otros().length >= MAX_OTROS;

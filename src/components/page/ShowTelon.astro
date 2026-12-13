@@ -11,11 +11,13 @@ import PageLink from '../PageLink.astro';
 import Atmosphere from '../Atmosphere.astro';
 import ParticleField from '../ParticleField.astro';
 import LiveIcon from '../v4/LiveIcon.astro';
+import Comanda from '../v4/Comanda.astro';
+import maquetas from '../../data/maquetas-v4.json';
 import { getPage, getShortName } from '../../lib/seo.mjs';
 import { iconFor, ICONS } from '../../lib/iconos.mjs';
 import '../../styles/show-navideno.css';
 const { page, content } = Astro.props;
-const { intro, sections: [family, program, venue], closing, extra, cta } = content;
+const { intro, sections: [family, program, venue], extra, cta } = content;
 const whatsapp = 'https://wa.me/' + site.whatsapp + '?text=' + encodeURIComponent(extra.whatsapp);
 const media = '/media/show-telon';
 const IC = ICONS as Record<string, string>;
@@ -37,11 +39,6 @@ const SHARE = ['Distrito', 'Asistentes aproximados', 'Espacio disponible'];
 const ASK = ['Duración', 'Artistas', 'Materiales', 'Sonido', 'Iluminación'];
 // Enlaces de la ficha F6: Fiesta de fin de año (P20) y Contacto (P33, «Consulta y cotiza tu proyecto»).
 const related = [{ page: getPage('P20'), label: getShortName(getPage('P20')) }, { page: getPage('P33'), label: 'Consulta y cotiza tu proyecto' }].filter(r => isLinkable(r.page));
-const STEPS = [
-  ['message', 'Cuéntanos tu necesidad.', 'Puede ser una idea, una fecha o un problema de comunicación.'],
-  ['calendar', 'Comparte el contexto.', 'Para un evento: lugar y fecha, si los conoces. Para una pieza: mensaje y uso previsto.'],
-  ['send', 'Hablemos de tu proyecto.', 'Elige WhatsApp o correo para iniciar la conversación.'],
-];
 ---
 <main id="main" class="theater v4-main" data-v4>
   <svg width="0" height="0" class="v4-defs" aria-hidden="true"><defs>
@@ -137,26 +134,11 @@ const STEPS = [
     <svg class="v4-bottom-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" opacity=".22" d="M0 0C480 20 660 118 1440 2V90H0Z"/><path fill="#fff" opacity=".38" d="M0 30C550 80 880 108 1440 22V90H0Z"/><path fill="#fff" d="M0 48C550 110 1040 98 1440 46V90H0Z"/></svg>
   </section>
 
-  {/* 4A · cierre de la web, sin enlace de correo (como la cabecera) */}
-  <section class="v4-close" aria-labelledby="v4-close-title">
-    <div class="wrap v4-close-grid">
-      <div class="v4-close-copy">
-        <h2 id="v4-close-title" class="v4-h2" data-rotulo><span class="v4-h2-text">{closing.title}</span><span class="presentation-accent" aria-hidden="true"></span></h2>
-        {closing.paragraphs.map((p: string) => <p>{p}</p>)}
-        <div class="v4-acts">
-          <a class="action gradient-action" data-magnet href={whatsapp} target="_blank" rel="noopener noreferrer"><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
-        </div>
-      </div>
-      <ol class="v4-steps" data-steps>
-        <span class="v4-track" aria-hidden="true"><i class="v4-fill"></i></span>
-        {STEPS.map(([icon, title, text]) => (
-          <li><span class="v4-step-node"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC[icon]} /></svg></span>
-            <div><h3>{title}</h3><p>{text}</p></div></li>))}
-      </ol>
-    </div>
-  </section>
+  {/* 13-12-2026: la comanda reemplaza el cierre 4A; sigue sin enlace de correo (como la cabecera). Sus opciones, en data/maquetas-v4.json */}
+  <Comanda {...maquetas.P19.comanda} />
 </main>
 <script src="../../scripts/v4-motion.ts"></script>
+<script src="../../scripts/comanda.ts"></script>
 <script>
   // Arco y escenas: el telón se abre al aparecer; la ficha enciende sus puntos. Con movimiento reducido no se arma nada.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
