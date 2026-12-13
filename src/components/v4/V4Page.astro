@@ -13,6 +13,7 @@ import ParticleField from '../ParticleField.astro';
 import LiveIcon from './LiveIcon.astro';
 import Heading from './Heading.astro';
 import SeeAlso from './SeeAlso.astro';
+import Comanda from './Comanda.astro';
 import cases from '../../data/cases.json';
 import { getPage, getShortName } from '../../lib/seo.mjs';
 import { iconFor, ICONS } from '../../lib/iconos.mjs';
@@ -22,7 +23,7 @@ import '../../styles/senal.css';
 const { page, content, layout } = Astro.props;
 const IC = ICONS as Record<string, string>;
 const { intro, closing, extra } = content;
-const waText = extra.whatsapp ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
+const waText = extra.whatsapp ?? (layout.comanda?.portada && layout.comanda.vacio) ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
 const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 // Contacto sin formulario (01-12-2026, auditoría final con Claudex): mientras la Política de privacidad (P35) no se publique,
 // el formulario no sale (opción A) y los textos que hablaban de él se sustituyen por los de la maqueta («sinFormulario»):
@@ -31,7 +32,7 @@ const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 const privacidad = isLinkable('P35');
 const conFormulario = privacidad || FORMULARIO_SIN_PRIVACIDAD;
 const sinForm = layout.sinFormulario && !conFormulario ? layout.sinFormulario : null;
-const cta: string = sinForm?.cta ?? content.cta;
+const cta: string = sinForm?.cta ?? layout.cta ?? content.cta;
 const sections = sinForm?.sections
   ? content.sections.map((s: any, i: number) => (sinForm.sections[String(i)] ? { ...s, ...sinForm.sections[String(i)] } : s))
   : content.sections;
@@ -129,7 +130,10 @@ const STEPS = [
     <div class="xh-copy">
       <h1 id="page-title">{page.h1}</h1>
       <p>{hero.lead}</p>
-      <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>
+      {layout.comanda?.portada
+        ? <div class="cm-wa" data-burbuja><div class="cm-burbuja" aria-hidden="true"><span class="cm-guia">Así empezará tu mensaje</span><span data-texto>{waText}</span></div>
+            <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a></div>
+        : <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>}
     </div>
     <svg class="xh-hem" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="xh-onda" x1="0" x2="1"><stop offset="0" stop-color="#fe802d"/><stop offset=".45" stop-color="#fe0840"/><stop offset="1" stop-color="#ac0bd9"/></linearGradient></defs>
@@ -931,7 +935,9 @@ const STEPS = [
       <svg class="v4-bottom-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" opacity=".22" d="M0 0C480 20 660 118 1440 2V90H0Z"/><path fill="#fff" opacity=".38" d="M0 30C550 80 880 108 1440 22V90H0Z"/><path fill="#fff" d="M0 48C550 110 1040 98 1440 46V90H0Z"/></svg>
     </section>)}
 
-  {closing && (
+  {/* 13-12-2026: la comanda reemplaza el cierre, por decisión del dueño (Catering; después Cobertura, Streaming y Organización) */}
+  {layout.comanda && <Comanda {...layout.comanda} correo={layout.comanda.correo ? mail : undefined} />}
+  {closing && !layout.comanda && (
     <section class="v4-close" aria-labelledby="v4-close-title">
       <div class="wrap v4-close-grid">
         <div class="v4-close-copy">
@@ -958,3 +964,4 @@ const STEPS = [
 <script src="../../scripts/consulta.ts"></script>
 <script src="../../scripts/bloques-servicio.ts"></script>
 <script src="../../scripts/senal.ts"></script>
+<script src="../../scripts/comanda.ts"></script>
