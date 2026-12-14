@@ -9,9 +9,10 @@ import { dims, srcsetOf } from '../lib/dims.mjs';
 // rama respaldo/2026-12-06-antes-corte-etalonaje). El movimiento es CSS (sin JavaScript): no se detiene con el cursor; se detiene
 // con el foco dentro del bloque o con el botón que aparece al tabular, y queda quieto con «reducir movimiento».
 // Bloque del brochure (02-12-2026, laboratorios 7–13 con Claudex): cuatro páginas reales del brochure en abanico (portada,
-// Producción audiovisual, Videos corporativos y Cobertura de foros) y la descarga de /Brochure.pdf.
-const PAGES = [29, 27, 25, 1];
-const page = (n: number, w: number) => `/media/brochure-p${n}-${w}.webp`;
+// Producción audiovisual, Videos corporativos y Cobertura de foros) y la descarga de /Brochure.pdf. 14-12-2026 (pedido del dueño):
+// el PDF pierde identidad corporativa, marketing, redes y publicidad online; se suman Cobertura, Streaming y podcast y Catering, y Producción pasa a «01» (20 páginas).
+const PAGES = ['foros-v2', 'p27', 'produccion-v2', 'p1'];
+const page = (n: string, w: number) => `/media/brochure-${n}-${w}.webp`;
 const ESCENA = '/media/p05-escena-1536.webp';
 const escena = { src: ESCENA, srcset: srcsetOf(['/media/p05-escena-900.webp', ESCENA]), sizes: '100vw', ...dims(ESCENA), loading: 'lazy' as const, decoding: 'async' as const, alt: '' };
 ---
@@ -37,9 +38,9 @@ const escena = { src: ESCENA, srcset: srcsetOf(['/media/p05-escena-900.webp', ES
     <div class="brochure-copy">
       <p class="brochure-kicker">Brochure</p>
       <h2 id="brochure-title">Hacemos que tu marca destaque en un mundo digital<span class="presentation-accent" aria-hidden="true"></span></h2>
-      <p>Identidad corporativa, marketing digital, desarrollo web y producción audiovisual, con nuestro trabajo, en 31 páginas.</p>
+      <p>Producción audiovisual, cobertura de eventos, streaming, catering y desarrollo web, en 20 páginas.</p>
       <a class="action gradient-action brochure-download" href="/Brochure.pdf" data-fill>
-        <span>Descargar el brochure <small>PDF 8,8 MB</small></span><span class="action-arrow"><Icon name="down" size={22}/></span>
+        <span>Descargar el brochure <small>PDF 5,4 MB</small></span><span class="action-arrow"><Icon name="down" size={22}/></span>
       </a>
     </div>
   </div>
