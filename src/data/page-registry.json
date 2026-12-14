@@ -235,7 +235,8 @@
     "description": "Consulta sesiones en el estudio fotográfico de Rhino Audiovisuales en Lima. Indica el tipo de sesión y consulta las modalidades disponibles.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": true,
+    "enPausa": "2026-12-13",
+    "publicationApproved": false,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [
@@ -481,7 +482,8 @@
     "description": "Consulta el show infantil navideño de Rhino Audiovisuales en Lima. Indica fecha, lugar y público para solicitar información y una cotización.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": true,
+    "enPausa": "2026-12-13",
+    "publicationApproved": false,
     "indexable": true,
     "parentId": "P01",
     "schemaCandidates": [
@@ -581,7 +583,8 @@
     "description": "Consulta gestión de redes sociales con Rhino Audiovisuales. Define canales y necesidades de contenido para solicitar una propuesta.",
     "descriptionStatus": "borrador_seguro",
     "implemented": true,
-    "publicationApproved": true,
+    "enPausa": "2026-12-13",
+    "publicationApproved": false,
     "indexable": true,
     "parentId": "P02",
     "schemaCandidates": [

@@ -97,7 +97,7 @@ const DOTS = [10, 56, 102, 148, 194, 240, 286, 332];
             <ul class="om-items">
               {g.items.map(k => (
                 <li class="om-li" data-ring={g.ring} data-season-slot={k.id === SEASON_SLOT ? '' : undefined}><a class:list={['om-item', k.soon && 'soon']} href={k.href}><span class="om-ic"><Fragment set:html={svg(k.icon)} /></span><span class="om-lb">{k.label}</span>{k.soon && <span class="om-soon">pronto</span>}</a></li>))}
-              {(g.items.some(k => k.id === SEASON_SLOT) || g.key === seasonGroup) && <template data-season-item>
+              {isLinkable(show) && (g.items.some(k => k.id === SEASON_SLOT) || g.key === seasonGroup) && <template data-season-item>
                 <li class="om-li" data-ring={g.ring}><a class:list={['om-item', seasonItem.soon && 'soon']} href={seasonItem.href}><span class="om-ic"><Fragment set:html={svg(seasonItem.icon)} /></span><span class="om-lb">{seasonItem.label}</span></a></li>
               </template>}
             </ul>

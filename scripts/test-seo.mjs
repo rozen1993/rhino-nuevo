@@ -12,7 +12,8 @@ const origin = 'https://rhino.example'; // Test fixture, never a production deci
 // Las pruebas de reglas parten de un registro sin aprobaciones, para aprobar en cada una solo lo que necesitan.
 // Desde el 01-12-2026 el registro real lleva aprobada la tanda de lanzamiento (opción A); se comprueba aparte.
 const clone = () => structuredClone(pages).map(p => ({ ...p, publicationApproved: false }));
-const LAUNCH = ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P19', 'P21', 'P22', 'P23', 'P24', 'P32', 'P33'];
+// 13-12-2026: P09, P19 y P23 salen de la tanda (servicios en pausa por decisión del dueño); quedan 21 páginas.
+const LAUNCH = ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P10', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P21', 'P22', 'P24', 'P32', 'P33'];
 const approved = (entries, id) => Object.assign(getPage(id, entries), { implemented: true, publicationApproved: true });
 
 test('37 entries preserve exact F6 metadata and distinguish HTML/reserves/404/PDF', () => {
@@ -22,7 +23,7 @@ test('37 entries preserve exact F6 metadata and distinguish HTML/reserves/404/PD
   assert.equal(pages.filter(p => p.type === 'reserva').length, 2);
   assert.deepEqual(pages.filter(p => p.implemented).map(p => p.id),
     ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P19', 'P21', 'P22', 'P23', 'P24', 'P32', 'P33', 'P36']);
-  // Tanda de lanzamiento aprobada por el dueño el 01-12-2026: las 24 páginas disponibles de la opción A, nada más.
+  // Tanda de lanzamiento aprobada por el dueño el 01-12-2026: las páginas de la opción A que siguen activas.
   assert.deepEqual(pages.filter(p => p.publicationApproved).map(p => p.id), LAUNCH);
   for (const page of pages) {
     const row = source.rows.find(row => row.id === page.id);
@@ -88,7 +89,7 @@ test('production indexes only built approved HTML and emits matching URLs and sc
   assert.deepEqual(seo.graph['@graph'].map(p => p['@type']), ['Organization', 'WebSite', 'WebPage']);
   assert.equal(seo.graph['@graph'][0].telephone, '+51965683542');
   assert(!JSON.stringify(seo.graph).match(/aggregateRating|Review|LocalBusiness|ProfessionalService|openingHours|address|price|VideoObject/));
-  // Con el registro real (tanda de lanzamiento), el sitemap de producción trae exactamente las 24 aprobadas.
+  // Con el registro real (tanda de lanzamiento), el sitemap de producción trae exactamente las aprobadas.
   assert.equal(getSeo(getPage('P01'), { origin, target: 'production' }).canonical, origin + '/');
   assert.deepEqual(getSitemapPages({ origin, target: 'production' }).map(p => p.id), LAUNCH);
 });
@@ -220,7 +221,8 @@ test('option A: production never links or generates unpublished pages (30-11-202
     for (const id of ['P11', 'P20', 'P27', 'P35']) assert.equal(isLinkable(id), true, `${id}: en revisión se enlaza («en construcción»)`);
     process.env.RHINO_BUILD_TARGET = 'production'; process.env.RHINO_SITE_URL = 'https://www.example.com';
     for (const id of ['P11', 'P20', 'P27', 'P28', 'P35']) assert.equal(isLinkable(id), false, `${id}: no se publica`);
-    for (const id of ['P02', 'P09', 'P32', 'P33']) assert.equal(isLinkable(id), true, `${id}: se publica`);
+    for (const id of ['P09', 'P19', 'P23']) assert.equal(isLinkable(id), false, `${id}: en pausa`);
+    for (const id of ['P02', 'P16', 'P32', 'P33']) assert.equal(isLinkable(id), true, `${id}: se publica`);
   } finally {
     for (const [key, value] of [['RHINO_BUILD_TARGET', saved.target], ['RHINO_SITE_URL', saved.site]]) value === undefined ? delete process.env[key] : process.env[key] = value;
   }

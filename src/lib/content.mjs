@@ -21,6 +21,8 @@ export const isAvailable = page => Boolean(page.implemented) &&
  *  no existen ni aparecen en menú, pie o «Ver también». En la vista de revisión se enlazan todas («en construcción»). */
 export const isLinkable = target => {
   const page = typeof target === 'string' ? getPage(target) : target;
+  // Servicio en pausa (13-12-2026, decisión del dueño): no se enlaza en ningún artefacto, tampoco en la vista de revisión.
+  if (page.enPausa) return false;
   return getBuildConfig().target !== 'production' || isAvailable(page);
 };
 
@@ -67,7 +69,7 @@ export function getPageContent(page) {
     }
     sections.push(clean);
   }
-  const intro = tidy(content.intro);
+  const intro = fill?.intro ?? tidy(content.intro);
   if (hasMarker(intro) || hasMarker(content.cta ?? '')) throw new Error(`${page.id}: marcador editorial en intro o CTA`);
   const closing = content.cta ? sections.pop() : null;
   return { intro, cta: content.cta, sections, closing, extra };
