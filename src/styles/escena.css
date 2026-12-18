@@ -35,7 +35,8 @@
   .xh-pause { top: calc(clamp(440px, 125vw, 540px) - 140px); bottom: auto; right: 20px; }
   .xh-copy { position: relative; z-index: 2; margin-top: -80px; padding-block: 0 5.5rem; }
   .v4-main .xh-copy h1 { font-size: clamp(2.3rem, 9.6vw, 3rem); letter-spacing: -.03em; }
-  .xh-copy .gradient-action { width: 100%; justify-content: space-between; }
+  /* 18-12-2026: ancho según el texto, como en Catering, y sin llegar a la pestaña lateral de redes (≈42 px a la derecha). */
+  .xh-copy .gradient-action { width: max-content; max-width: calc(100% - 30px); justify-content: space-between; gap: 18px; }
 }
 @media (max-width: 650px) { .xh-copy { padding-inline: 20px; } }
 

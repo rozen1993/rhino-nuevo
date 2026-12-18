@@ -23,7 +23,11 @@ import '../../styles/senal.css';
 const { page, content, layout } = Astro.props;
 const IC = ICONS as Record<string, string>;
 const { intro, closing, extra } = content;
-const waText = extra.whatsapp ?? (layout.comanda?.portada && layout.comanda.vacio) ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
+// Burbuja «Así empezará tu mensaje» en el botón de la cabecera: nació en Catering («portada», 13-12-2026) y desde el 18-12-2026
+// (pedido del dueño) la llevan todas las páginas con comanda; «burbuja: false» en la maqueta la quita. «portada» sigue
+// controlando aparte que la comanda de abajo no lleve enlaces a otros servicios (solo Catering).
+const burbuja = Boolean(layout.comanda?.vacio) && layout.comanda?.burbuja !== false;
+const waText = extra.whatsapp ?? (burbuja && layout.comanda.vacio) ?? `Hola Rhino, quiero consultar sobre ${page.h1.toLowerCase()}.`;
 const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 // Contacto sin formulario (01-12-2026, auditoría final con Claudex): mientras la Política de privacidad (P35) no se publique,
 // el formulario no sale (opción A) y los textos que hablaban de él se sustituyen por los de la maqueta («sinFormulario»):
@@ -32,7 +36,7 @@ const wa = 'https://wa.me/51965683542?text=' + encodeURIComponent(waText);
 const privacidad = isLinkable('P35');
 const conFormulario = privacidad || FORMULARIO_SIN_PRIVACIDAD;
 const sinForm = layout.sinFormulario && !conFormulario ? layout.sinFormulario : null;
-const cta: string = sinForm?.cta ?? layout.cta ?? content.cta;
+const cta: string = sinForm?.cta ?? layout.cta ?? (burbuja ? 'Cotizar por WhatsApp' : content.cta);
 const sections = sinForm?.sections
   ? content.sections.map((s: any, i: number) => (sinForm.sections[String(i)] ? { ...s, ...sinForm.sections[String(i)] } : s))
   : content.sections;
@@ -131,7 +135,7 @@ const STEPS = [
     <div class="xh-copy">
       <h1 id="page-title">{page.h1}</h1>
       <p>{hero.lead}</p>
-      {layout.comanda?.portada
+      {burbuja
         ? <div class="cm-wa" data-burbuja><div class="cm-burbuja" aria-hidden="true"><span class="cm-guia">Así empezará tu mensaje</span><span data-texto>{waText}</span></div>
             <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a></div>
         : <a class="action gradient-action" data-magnet href={ctaHref} {...ctaExt}><span>{cta}</span><span class="action-arrow"><Icon /></span></a>}
