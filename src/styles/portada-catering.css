@@ -1,0 +1,145 @@
+/* Portada clara de Catering corporativo (P07), 20-12-2026: el dueño eligió la foto D «La bandeja y las cinco copas»
+   (visuales-claude/2026-12-20-catering-portada, ronda 2). Sin sombra oscura: texto, logo y menú en tinta sobre la luz lila de la foto;
+   en el teléfono, la foto arriba y el texto debajo. Estilos propuestos por Codex (claudex2/portada-clara.css). Solo se cargan en P07. */
+html[data-page-id="P07"] .xh {
+  background: #f7f3fa;
+  color: #212529;
+}
+
+html[data-page-id="P07"] .xh-scene {
+  background: #f7f3fa;
+}
+
+html[data-page-id="P07"] .xh-shade {
+  display: none;
+}
+
+/* Cinemagraph (burbujas y reflejo, 20-12-2026): mezcla normal, porque con «screen» el borde ámbar de las burbujas
+   se perdería sobre la foto clara. */
+html[data-page-id="P07"] .xh-scene .ev-canvas {
+  mix-blend-mode: normal;
+}
+
+/* La capa aparece enseguida (antes, fundido de 1 s): la foto de debajo es la misma, solo empiezan las burbujas. */
+html[data-page-id="P07"] .xh-scene .ev-box {
+  transition-duration: .3s;
+}
+
+html[data-page-id="P07"] .xh-copy > h1 {
+  color: #151820;
+}
+
+html[data-page-id="P07"] .xh-copy > p {
+  color: #212529;
+  max-width: 31ch;
+}
+
+/* La curva blanca conserva el degradado de Rhino en una línea más fina. */
+html[data-page-id="P07"] .xh-hem path[stroke] {
+  stroke-width: 3;
+}
+
+/* El isotipo es un PNG blanco con transparencia. El nombre es texto. */
+html[data-page-id="P07"] .theater-navigation > .site-header {
+  color: #151820;
+}
+
+html[data-page-id="P07"] .site-header .brand > img {
+  filter: brightness(0) invert(8%) sepia(14%) saturate(910%) hue-rotate(184deg);
+}
+
+/* navigation.ts traslada el botón al body al iniciar. */
+html[data-page-id="P07"] .menu-toggle {
+  background: #fff;
+  box-shadow: 0 0 0 1px #1518201a, 0 4px 16px #15182014;
+}
+
+html[data-page-id="P07"] .menu-toggle path {
+  stroke: #151820;
+}
+
+html[data-page-id="P07"] .site-header :focus-visible,
+html[data-page-id="P07"] .menu-toggle:focus-visible,
+html[data-page-id="P07"] .xh :focus-visible {
+  outline: 3px solid #151820;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #fff;
+}
+
+@media (min-width: 761px) {
+  /* Dejar aire entre «Lima» y el cristal, incluso en una tablet vertical. */
+  html[data-page-id="P07"] .xh-copy > h1 {
+    max-width: min(43vw, 760px);
+    font-size: clamp(2.65rem, 4.35vw, 4.4rem);
+  }
+
+  html[data-page-id="P07"] .xh-copy > p {
+    max-width: min(40vw, 31ch);
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-page-id="P07"] .site-header {
+    padding-top: 16px;
+  }
+
+  html[data-page-id="P07"] .menu-toggle {
+    top: 16px;
+  }
+
+  /* Primera fila para la foto, segunda para la lectura. La máscara retira
+     el faldón del mantel sin oscurecer la bandeja ni desalinear el vapor. */
+  html[data-page-id="P07"] .xh {
+    --aire: clamp(0px, 80px - 16vw, 30px);
+    --alto-foto: min(114vw, 500px);
+    display: grid;
+    grid-template-rows: var(--alto-foto) auto;
+    align-items: start;
+    padding-top: var(--aire);
+  }
+
+  html[data-page-id="P07"] .xh-scene {
+    height: 119%;
+    mask-image: linear-gradient(transparent, #000 7%, #000 76%, transparent 84%);
+  }
+
+  html[data-page-id="P07"] .xh-copy {
+    margin-top: 0;
+    padding-block: 12px 3.25rem;
+    padding-right: 56px;
+  }
+
+  html[data-page-id="P07"] .xh-copy > p {
+    margin-block: 1rem 1.5rem;
+  }
+
+  /* Dejar libres los 42 px del lateral fijo de redes, también al enfocar. */
+  html[data-page-id="P07"] .xh-copy .cm-wa,
+  html[data-page-id="P07"] .xh-copy .cm-burbuja {
+    max-width: min(380px, 100vw - 76px);
+  }
+
+  html[data-page-id="P07"] .xh-pause {
+    top: calc(var(--aire) + var(--alto-foto) - 84px);
+    right: 56px;
+  }
+}
+
+@media (max-width: 425px) {
+  html[data-page-id="P07"] .xh-copy > p {
+    max-width: 26ch;
+  }
+}
+
+@media (max-width: 360px) {
+  html[data-page-id="P07"] .xh-copy .cm-wa .gradient-action {
+    padding-inline: clamp(12px, 50vw - 148px, 26px);
+    gap: clamp(6px, 100vw - 342px, 18px);
+  }
+}
+
+@media (max-width: 340px) {
+  html[data-page-id="P07"] .xh-copy > p {
+    text-wrap: balance;
+  }
+}

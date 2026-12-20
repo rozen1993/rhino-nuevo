@@ -1,6 +1,7 @@
 ---
-import Presentation from '../components/Presentation.astro';
-import BrochureCorte from '../components/BrochureCorte.astro';
-import Base from '../layouts/Base.astro';import Hero from '../components/Hero.astro';import ServicePanels from '../components/ServicePanels.astro';import Directory from '../components/Directory.astro';import Projects from '../components/Projects.astro';import Consultation from '../components/Consultation.astro';import Footer from '../components/Footer.astro';import Dialogs from '../components/Dialogs.astro';import home from '../data/home.json';
+// 19-12-2026: debajo de la portada, el inicio «Ciclorama de perla» con las entradas al hacer scroll (CicloramaHome.astro).
+// Antes: Presentation, BrochureCorte, ServicePanels, Directory y Projects (se conservan; respaldo en la rama
+// respaldo/2026-12-19-antes-ciclorama-revelados).
+import Base from '../layouts/Base.astro';import Hero from '../components/Hero.astro';import CicloramaHome from '../components/CicloramaHome.astro';import Consultation from '../components/Consultation.astro';import Footer from '../components/Footer.astro';import Dialogs from '../components/Dialogs.astro';
 ---
-<Base pageId="P01"><main id="main"><Hero/><Presentation/><BrochureCorte/><ServicePanels section={home.sections[1]} group="events" id="servicios" title="Servicios para tu proyecto"/><Directory/><Projects/><Consultation/></main><Footer/><Dialogs/></Base>
+<Base pageId="P01"><main id="main"><Hero/><CicloramaHome><Consultation/></CicloramaHome></main><Footer/><Dialogs/></Base>

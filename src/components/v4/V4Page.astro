@@ -14,6 +14,7 @@ import LiveIcon from './LiveIcon.astro';
 import Heading from './Heading.astro';
 import SeeAlso from './SeeAlso.astro';
 import Comanda from './Comanda.astro';
+import CateringFirma from './CateringFirma.astro';
 import cases from '../../data/cases.json';
 import { getPage, getShortName } from '../../lib/seo.mjs';
 import { iconFor, ICONS } from '../../lib/iconos.mjs';
@@ -180,7 +181,10 @@ const STEPS = [
       </div>
     </section>)}
 
-  {blocks.map((b: any, k: number) => {
+  {/* Catering (P07), 19-12-2026: «La firma Rhino» de la ronda 29 sustituye a los bloques, a la banda de relacionados y a la comanda */}
+  {layout.firma && <CateringFirma page={page} content={content} comanda={layout.comanda} />}
+
+  {!layout.firma && blocks.map((b: any, k: number) => {
     const s = b.section;
     const id = `sec-${b.index + 1}`;
     if (b.type === 'visor') return (
@@ -921,7 +925,7 @@ const STEPS = [
     return null;
   })}
 
-  {related.length > 0 && (
+  {!layout.firma && related.length > 0 && (
     <section class:list={['v4-related color-field', lastBg === 'bg-l' && 'after-l']} aria-labelledby="v4-related-title">
       <Atmosphere seed={71} waves={false} />
       <ParticleField id="rhino-related-particles" label="servicios relacionados" />
@@ -941,7 +945,7 @@ const STEPS = [
     </section>)}
 
   {/* 13-12-2026: la comanda reemplaza el cierre, por decisión del dueño (Catering; después, las demás páginas de servicios). Conserva los «Ver también»; a Contacto ya lleva «Escribir por correo» */}
-  {layout.comanda && <Comanda {...layout.comanda} correo={layout.comanda.correo ? mail : undefined} enlaces={(layout.comanda.portada ? [] : closing?.links ?? []).filter(([id]: string[]) => id !== 'P33')} />}
+  {layout.comanda && !layout.firma && <Comanda {...layout.comanda} correo={layout.comanda.correo ? mail : undefined} enlaces={(layout.comanda.portada ? [] : closing?.links ?? []).filter(([id]: string[]) => id !== 'P33')} />}
   {closing && !layout.comanda && (
     <section class="v4-close" aria-labelledby="v4-close-title">
       <div class="wrap v4-close-grid">

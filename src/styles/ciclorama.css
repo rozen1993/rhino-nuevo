@@ -1,0 +1,200 @@
+/* Inicio «Ciclorama de perla» (19-12-2026, ronda 27, visual 1) + entradas al hacer scroll (laboratorio revelados-scroll).
+   Todo vive bajo .cyc para no cruzarse con las hojas de las demás páginas. Origen: visuales-claude/2026-12-18-home-r27/src (x.css, r.css, p1.css). */
+.cyc{--pared:#f2ecf6;--suelo:#ece3f1;--tung:#fff4dc;--e:cubic-bezier(.22,.68,.18,1);--e1:cubic-bezier(.22,1,.36,1);--e2:cubic-bezier(.16,1,.3,1);--e3:cubic-bezier(.25,1,.35,1);
+  --u:calc(min(100vw,1720px)/1440);--hondo:linear-gradient(105deg,#cf1038,#b00469 46%,#7a0cae);
+  font:400 18px/1.6 'Instrument Sans',Arial,sans-serif;overflow-x:clip}
+/* la ola de la portada aterriza en el perla del ciclorama (pedido del dueño: sin huecos blancos) */
+[data-page-id="P01"] #inicio svg.wave path{fill:#f2ecf6}
+
+/* ---- piezas comunes ---- */
+.cyc .x-w{width:min(1280px,calc(100% - 160px));margin-inline:auto}
+.cyc .x-h2{font:700 clamp(33px,calc(46*var(--u)),56px)/1.08 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.cyc .x-h3{font:700 clamp(27px,calc(36*var(--u)),42px)/1.14 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.cyc .x-intro{max-width:56ch;color:var(--muted);text-wrap:pretty}
+.cyc .x-intro strong{color:var(--ink);font-weight:600}
+.cyc .x-sub{font-size:1.16em;font-weight:600}
+.cyc p+p{margin-top:.85em}
+.cyc .x-firma{width:176px;margin-top:26px}
+.cyc .x-k{font-weight:600}
+.cyc .x-nw{white-space:nowrap}
+.cyc .x-ver{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:7px 0;font-weight:700;font-size:14px;color:var(--dark)}
+.cyc .x-ver::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#d80985;transform-origin:0 50%}
+.cyc .x-ver svg{transition:translate .35s var(--e)}
+.cyc .x-ver:hover{color:#a70062}.cyc .x-ver:hover svg{translate:5px 0}
+.cyc .x-m{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;background:#1b1820}
+.cyc .x-m>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cyc .x-m video{visibility:hidden}.cyc .x-m video.va{visibility:visible}
+.cyc .r-tick{width:3px;height:46px;background:var(--accent);margin:0 0 20px;transform-origin:50% 0}
+.cyc .r-head{display:grid;grid-template-columns:1.12fr 1fr;gap:70px;align-items:end}
+/* el botón blanco de la web (.action) y su variante oscura */
+.cyc .r-act{display:inline-flex;align-items:center;gap:16px;min-height:58px;padding:8px 8px 8px 28px;border-radius:50px;background:#fff;color:var(--dark);font:700 12px/1.4 'Instrument Sans',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;transition:transform .2s}
+.cyc .r-act:hover{transform:translateY(-3px)}
+.cyc .r-act-f{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--dark);color:#fff;flex:none}
+.cyc .r-act.r-osc{background:var(--dark);color:#fff}.cyc .r-act.r-osc .r-act-f{background:#fff;color:var(--dark)}
+.cyc .r-act.r-borde{box-shadow:inset 0 0 0 1px #d9d3e2,0 10px 26px -18px #3a2a5577}
+.cyc .r-ilus{font-size:13px;color:#6a6573;margin-top:14px}
+.cyc .x-pausa{position:fixed;left:20px;bottom:20px;z-index:60;min-height:48px;padding:0 20px;border-radius:40px;background:var(--dark);color:#fff;font-weight:700;font-size:15px}
+.cyc .x-pausa:not(:focus-visible){clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden}
+.x-quieta .cyc *{animation-play-state:paused!important}
+
+/* ---- 1 · ciclorama: presentación (el set que se enciende) ---- */
+/* a 125 % o 150 % de zoom el borde de la portada cae en medio píxel: el ciclorama se monta 2 px encima */
+.p-cyc{position:relative;z-index:1;margin-top:-2px;padding-top:2px;background:linear-gradient(var(--pared) 0,#f2eef6 34%,var(--suelo) 70%,#fff 100%)}
+.p-cyc section{position:relative}
+.cyc .p-set{min-height:calc(830*var(--u));display:grid;align-items:center;overflow:clip}
+.cyc .p-esc{position:absolute;right:0;top:0;height:100%;aspect-ratio:3/2;-webkit-mask:linear-gradient(#0000,#0006 4%,#000 15%);mask:linear-gradient(#0000,#0006 4%,#000 15%) repeat-x;mask-clip:no-clip}
+.cyc .p-esc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cyc .p-foto{-webkit-mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(#0000,#0006 4%,#000 18%,#000 90%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(#0000,#0006 4%,#000 18%,#000 90%,#0000);mask-composite:intersect}
+.cyc .p-luz{filter:brightness(1.16) saturate(1.12) sepia(.08);-webkit-mask:radial-gradient(circle var(--lr,calc(300*var(--u))) at var(--lx,62%) var(--ly,58%),#000c,#0000);mask:radial-gradient(circle var(--lr,calc(300*var(--u))) at var(--lx,62%) var(--ly,58%),#000c,#0000)}
+.cyc .p-esc .p-gel{position:absolute;border-radius:50%;mix-blend-mode:multiply;pointer-events:none;aspect-ratio:1}
+.cyc .p-g1{left:-14%;top:30%;width:52%;background:radial-gradient(closest-side,#ffb27a80,#ffb27a00)}
+.cyc .p-g2{left:38%;top:-8%;width:44%;background:radial-gradient(closest-side,#ff6f9860,#ff6f9800)}
+.cyc .p-g3{left:72%;top:-18%;width:42%;background:radial-gradient(closest-side,#c06be866,#c06be800)}
+.cyc .p-haz{position:absolute;inset:0;pointer-events:none;background:linear-gradient(162deg,var(--tung) 8%,#fff4dc00 62%);clip-path:polygon(43% 13%,48% 11%,92% 76%,44% 92%);filter:blur(14px);opacity:.75;mix-blend-mode:screen}
+.cyc .p-fresnel{position:absolute;left:45%;top:11%;width:24%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fffdf6,#ffeccbcc 22%,#ffe3b333 55%,#0000);mix-blend-mode:screen;pointer-events:none}
+.cyc .p-polvo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* penumbra: el plató antes de encender las luces de trabajo (gris claro, nunca negro) */
+.cyc .p-pen{position:absolute;inset:-2px;background:#cfc8d9;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.js .cyc .p-esc:not(.in) .p-pen{opacity:.62}
+.js .cyc .p-esc:not(.in) :is(.p-gel,.p-haz,.p-fresnel,.p-luz){opacity:0}
+.js .cyc .p-esc.in .p-pen{animation:p-trabajo 1.1s linear}
+.js .cyc .p-esc.in .p-fresnel{animation:p-enciende 1.3s .7s linear backwards}
+.js .cyc .p-esc.in .p-haz{animation:p-haz 1.6s 1s var(--e) backwards}
+.js .cyc .p-esc.in .p-g1{animation:p-gel 1.2s 1.6s var(--e) backwards}.js .cyc .p-esc.in .p-g2{animation:p-gel 1.2s 1.95s var(--e) backwards}.js .cyc .p-esc.in .p-g3{animation:p-gel 1.2s 2.3s var(--e) backwards}
+.js .cyc .p-luz{transition:opacity 1.2s 2s}
+@keyframes p-trabajo{0%{opacity:.62}12%{opacity:.25}18%{opacity:.6}30%{opacity:.18}38%{opacity:.5}100%{opacity:0}}
+@keyframes p-enciende{0%{opacity:0}10%{opacity:.9}15%{opacity:.2}28%{opacity:1}34%{opacity:.5}60%,100%{opacity:1}}
+@keyframes p-haz{from{opacity:0;clip-path:polygon(43% 13%,48% 11%,49% 13%,45% 15%)}}
+@keyframes p-gel{from{opacity:0;scale:.6}}
+.cyc .p-set-w{position:relative;z-index:3;padding-block:60px}
+.cyc .p-pres{width:calc(560*var(--u));max-width:600px}
+.cyc .p-pres .x-h2{font-size:clamp(42px,calc(84*var(--u)),100px);line-height:.95;letter-spacing:-.045em}
+.cyc .p-pres .x-sub{margin:24px 0 14px;font-size:21px}.cyc .p-pres p{max-width:44ch;color:#45434d}
+.cyc .p-pres .x-firma{margin-top:18px;width:150px}
+
+/* ---- servicios: franjas panorámicas que se funden con el suelo del ciclorama ---- */
+.cyc .p-serv{padding-block:calc(90*var(--u)) calc(160*var(--u))}
+.cyc .p-head{margin-bottom:calc(60*var(--u))}
+.cyc .p-fr{position:relative;min-height:calc(560*var(--u));display:grid;align-items:center;overflow:clip}
+.cyc .p-fr+.p-fr{margin-top:calc(26*var(--u))}
+.cyc .p-fr-im{position:absolute;top:0;bottom:0;width:72%}
+.cyc .p-izq .p-fr-im{right:0}.cyc .p-der .p-fr-im{left:0}
+.cyc .p-fr-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cyc .p-izq .p-fr-im img{-webkit-mask:linear-gradient(90deg,#0000,#000 34%),linear-gradient(#0000,#000 8%,#000 92%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 34%),linear-gradient(#0000,#000 8%,#000 92%,#0000);mask-composite:intersect;object-position:80% 50%}
+.cyc .p-der .p-fr-im img{-webkit-mask:linear-gradient(270deg,#0000,#000 34%),linear-gradient(#0000,#000 8%,#000 92%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(270deg,#0000,#000 34%),linear-gradient(#0000,#000 8%,#000 92%,#0000);mask-composite:intersect;object-position:20% 50%}
+.cyc .p-fr .p-gel{position:absolute;top:-10%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gel) 42%,#0000),#0000);mix-blend-mode:multiply;pointer-events:none}
+.cyc .p-izq .p-gel{left:4%}.cyc .p-der .p-gel{right:4%}
+.cyc .p-fr-w{position:relative;z-index:2;display:flex}
+.cyc .p-der .p-fr-w{justify-content:flex-end}
+.cyc .p-fr-t{width:calc(430*var(--u));max-width:470px;padding-block:40px}
+.cyc .p-fr-t h3{font-size:clamp(34px,calc(58*var(--u)),70px);line-height:1;letter-spacing:-.04em;margin-bottom:18px}
+.cyc .p-fr-t h3 svg{display:inline;margin-left:12px;width:.48em;height:.48em;color:#d80985;transition:translate .35s var(--e)}.cyc .p-fr-t h3 a:hover svg{translate:7px 0}
+.cyc .p-fr-t p{color:#45434d}.cyc .p-fr-t .x-pide{color:#5b5864}
+
+/* ---- proyectos ---- */
+.cyc .p-proy{padding-block:calc(40*var(--u)) calc(90*var(--u))}
+.cyc .r-gal{display:grid;grid-template-columns:1fr 1fr;gap:calc(64*var(--u)) calc(48*var(--u));margin-top:calc(60*var(--u))}
+.cyc .r-p:nth-child(even){margin-top:calc(84*var(--u));margin-bottom:calc(-84*var(--u))}
+.cyc .r-p h3{font-size:clamp(25px,calc(34*var(--u)),40px);letter-spacing:-.03em;line-height:1.08;margin:22px 0 10px}
+.cyc .r-p p{max-width:52ch;color:#4b4a52}.cyc .r-p .x-ver{margin-top:10px}
+.cyc .r-p .x-m{border-radius:22px;clip-path:inset(0 round 22px)}
+.cyc .r-p .x-m>img{transition:scale .9s var(--e)}.cyc .r-p:hover .x-m>img{scale:1.04}
+.cyc .p-nos{margin-top:calc(104*var(--u))}
+
+/* ---- marcas ---- */
+.cyc .p-mar{padding-block:calc(20*var(--u)) calc(120*var(--u))}
+.cyc .x-marcas{position:relative;list-style:none;margin:0;padding:26px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:52px 40px;align-items:center;justify-items:center;overflow:hidden}
+.cyc .x-marcas img{width:calc(168px*var(--w));height:auto}
+.cyc .x-marcas::after{content:'';position:absolute;inset:-20% -40%;background:linear-gradient(100deg,#fff0 42%,#ffffffb3 50%,#fff0 58%);translate:-100% 0;pointer-events:none;opacity:0}
+
+/* ---- otros servicios y brochure vuelven al ciclorama ---- */
+.cyc .p-ext{background:radial-gradient(130% 70% at 50% 0,var(--pared) 55%,var(--suelo));padding-block:calc(150*var(--u))}
+.cyc .p-ext-w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:calc(90*var(--u));align-items:center}
+.cyc .p-ext .x-intro{margin-top:16px}.cyc .p-todo{margin-top:30px}
+/* píldoras: el fondo blanco es una capa propia que puede desplegarse desde la flecha */
+.cyc .r-nodos{list-style:none;margin:34px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.cyc .r-nodos a{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:6px 8px 6px 20px;border-radius:40px;color:var(--dark);font:600 16px/1.25 var(--display);transition:color .2s}
+.cyc .r-nodos a::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff;box-shadow:inset 0 0 0 1px #d9d3e2,0 8px 22px -16px #3a2a5566;transform-origin:100% 50%;transition:background .2s}
+.cyc .r-nodos a svg{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--dark);color:#fff;flex:none;transition:background .2s,color .2s}
+.cyc .r-nodos a:hover{color:#fff}.cyc .r-nodos a:hover::before{background:var(--dark)}.cyc .r-nodos a:hover svg{background:#fff;color:var(--dark)}
+.cyc .r-pags{position:relative;aspect-ratio:600/400;margin-bottom:36px}
+.cyc .r-pags img{position:absolute;width:86%;border-radius:10px;box-shadow:0 22px 44px -22px #1b0a2b99}
+.cyc .r-b1{left:0;top:0}.cyc .r-b2{right:0;bottom:0}
+.js .cyc .r-pags .r-b2{transition:translate 1s var(--e),rotate 1s var(--e)}.js .cyc .r-pags:not(.in) .r-b2{translate:-14% -16%;rotate:-1.5deg}
+.cyc .r-bro h2{margin:6px 0 14px}.cyc .r-bro .r-act{margin-top:26px}
+
+/* ---- consulta (Consultation.astro, sin cambios de contenido) ---- */
+.cyc .consultation{background:#fff}
+
+/* ====== Entradas al hacer scroll (laboratorio revelados-scroll, 19-12-2026) ======
+   .rv: hay JavaScript y no se pidió reducir el movimiento (lo pone scripts/ciclorama.ts). .on: entró en pantalla. .ya: ya visto o con foco, sin transición. */
+/* 1 · Encendido de set: la franja está velada y su gel apagado; al entrar se enciende con un parpadeo de foco */
+.cyc .rv-velo{position:absolute;inset:0;background:var(--pared);opacity:0;pointer-events:none}
+.cyc .rv-chispa{position:absolute;width:34%;aspect-ratio:1;top:20%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fffaf0d9,#fff4dc00);mix-blend-mode:soft-light;pointer-events:none;opacity:0}
+.cyc .p-izq .rv-chispa{left:34%}.cyc .p-der .rv-chispa{left:66%}
+.cyc .rv[data-rev=luz] .rv-velo{opacity:.86}
+.cyc .rv[data-rev=luz] .p-gel{opacity:0;scale:.78}
+.cyc .rv.on[data-rev=luz] .p-gel{opacity:1;scale:1;transition:opacity .95s var(--e1),scale .95s var(--e1)}
+.cyc .rv.on[data-rev=luz] .rv-velo{opacity:0;transition:opacity .75s var(--e1) .12s}
+.cyc .rv.on[data-rev=luz] .rv-chispa{animation:rv-enciende 1.1s linear both}
+@keyframes rv-enciende{0%{opacity:0}8%{opacity:.9}14%{opacity:.25}26%{opacity:1}34%{opacity:.6}60%,100%{opacity:1}}
+/* 2 · Títulos por líneas: la raya crece y cada línea sube desde una ranura */
+.cyc .ln{display:block;overflow:clip;padding:.1em 0 .14em;margin:-.1em 0 -.14em}
+.cyc .ln>span{display:block}
+.cyc .rv[data-rev=lineas] :is(.r-tick,.section-tick){scale:1 0;transform-origin:50% 0}
+.cyc .rv[data-rev=lineas] .ln>span{translate:0 112%}
+.cyc .rv.on[data-rev=lineas] :is(.r-tick,.section-tick){scale:1 1;transition:scale .35s var(--e2)}
+.cyc .rv.on[data-rev=lineas] .ln>span{translate:0 0;transition:translate .62s var(--e2) calc(.18s + var(--i)*75ms)}
+/* 3 · Apertura de encuadre: la foto del proyecto se abre del centro y se asienta */
+.cyc .rv[data-rev=encuadre] .x-m{clip-path:inset(40% 0 40% 0 round 22px)}
+.cyc .rv[data-rev=encuadre] .x-m>img{scale:1.055}
+.cyc .rv.on[data-rev=encuadre] .x-m{clip-path:inset(0 round 22px);transition:clip-path .78s var(--e3) calc(var(--i)*90ms)}
+.cyc .rv.on[data-rev=encuadre] .x-m>img{scale:1;transition:scale 1.05s var(--e3) calc(var(--i)*90ms)}
+.cyc .rv.on.ya[data-rev=encuadre] .x-m>img{transition:scale .9s var(--e)!important}
+.cyc .rv[data-rev=encuadre] .x-ver::after{scale:0 1}
+.cyc .rv.on[data-rev=encuadre] .x-ver::after{scale:1 1;transition:scale .5s var(--e1) calc(.55s + var(--i)*90ms)}
+/* 4 · Enfoque de lente: subtítulo, párrafos y firma pasan de desenfocados a nítidos */
+.cyc .rv[data-rev=lente]>*{opacity:0;filter:blur(6px);translate:0 10px}
+.cyc .rv.on[data-rev=lente]>*{opacity:1;filter:blur(0);translate:0 0;transition:opacity .8s var(--e1) calc(var(--d,0s) + var(--i)*120ms),filter .8s var(--e1) calc(var(--d,0s) + var(--i)*120ms),translate .8s var(--e1) calc(var(--d,0s) + var(--i)*120ms)}
+/* 5 · Onda con barrido de luz: logos en onda y un brillo que cruza una vez; píldoras y subrayados desde su origen */
+.cyc .rv.x-marcas img{opacity:0;scale:.92}
+.cyc .rv.on.x-marcas img{opacity:1;scale:1;transition:opacity .42s var(--e1) min(var(--i)*40ms,200ms),scale .42s var(--e1) min(var(--i)*40ms,200ms)}
+.cyc .rv.on.x-marcas::after{animation:rv-barre 1.25s var(--e1) .45s both}
+@keyframes rv-barre{0%{translate:-100% 0;opacity:1}100%{translate:100% 0;opacity:1}}
+.cyc .rv.r-nodos a::before{scale:0 1}
+.cyc .rv.on.r-nodos a::before{scale:1 1;transition:scale .42s var(--e1) calc(.2s + min(var(--i)*40ms,200ms)),background .2s}
+.cyc .rv.p-nos .x-ver::after{scale:0 1}
+.cyc .rv.on.p-nos .x-ver::after{scale:1 1;transition:scale .5s var(--e1) .2s}
+/* lo ya visto o con foco queda en su estado final, sin transición */
+.cyc .rv.ya *,.cyc .rv.ya *::before,.cyc .rv.ya *::after,.cyc .rv.ya::after{transition:none!important;animation:none!important}
+.cyc .rv.ya.r-nodos a::before{transition:background .2s!important}
+
+@media (min-width:821px) and (max-width:1180px){.cyc .p-pres{width:46%}.cyc .p-fr-t{width:46%}.cyc .p-fr-im{width:80%}}
+@media (max-width:820px){
+ .cyc{font-size:16.5px;line-height:1.55}
+ .cyc .x-w{width:calc(100% - 40px)}
+ .cyc .x-t{padding-right:30px} /* la barra de redes mide 42 px: el texto y los controles le dejan sitio */
+ .cyc .r-tick{height:36px;margin-bottom:16px}
+ .cyc .r-head{grid-template-columns:1fr;gap:18px}.cyc .r-head .x-intro{padding-right:30px}
+ .p-cyc{background:linear-gradient(var(--pared),#f2eef6 40%,var(--suelo) 80%,#fff)}
+ .cyc .p-set{min-height:0;display:block;padding-top:24px}
+ .cyc .p-esc{position:relative;width:calc(100% + 40px);margin-left:-20px;height:auto;right:auto;top:auto}
+ .cyc .p-foto{-webkit-mask:linear-gradient(#0000,#000 18%,#000 82%,#0000);mask:linear-gradient(#0000,#000 18%,#000 82%,#0000)}
+ .cyc .p-luz{--lr:150px}
+ .cyc .p-set-w{padding:4px 0 0}.cyc .p-pres{width:auto;max-width:none}.cyc .p-pres .x-h2{font-size:clamp(40px,12.2vw,58px)}.cyc .p-pres p{font-size:16.5px}.cyc .p-pres .x-sub{font-size:19px;margin:16px 0 12px}
+ .cyc .p-serv{padding-block:64px 90px}.cyc .p-head{margin-bottom:28px}
+ .cyc .p-fr{display:block;min-height:0}.cyc .p-fr+.p-fr{margin-top:40px}
+ .cyc .p-fr-im{position:relative;width:100%;aspect-ratio:3/2}
+ .cyc .p-izq .p-fr-im img,.cyc .p-der .p-fr-im img{-webkit-mask:linear-gradient(#0000,#000 14%,#000 86%,#0000);mask:linear-gradient(#0000,#000 14%,#000 86%,#0000);object-position:50% 50%}
+ .cyc .p-fr .p-gel{width:90%;top:-20%}
+ .cyc .p-izq .rv-chispa,.cyc .p-der .rv-chispa{left:50%;width:50%}
+ .cyc .p-fr-w,.cyc .p-der .p-fr-w{display:block}.cyc .p-fr-t{width:auto;max-width:none;padding:6px 30px 0 0}.cyc .p-fr-t h3{font-size:34px}
+ .cyc .p-proy{padding-block:40px 56px}.cyc .p-nos{margin-top:34px}.cyc .p-mar{padding-block:10px 64px}
+ .cyc .r-gal{grid-template-columns:1fr;gap:44px;margin-top:32px}.cyc .r-p:nth-child(even){margin-block:0}
+ .cyc .r-p h3{font-size:27px;margin:16px 0 8px}
+ .cyc .x-marcas{grid-template-columns:1fr 1fr;gap:38px 22px}.cyc .x-marcas img{width:calc(138px*var(--w))}
+ .cyc .r-act{padding-left:22px;letter-spacing:1.1px;gap:12px}
+ .cyc .r-nodos{gap:10px;padding-right:30px}.cyc .r-nodos a{font-size:15px}
+ .cyc .p-ext{padding-block:80px}.cyc .p-ext-w{grid-template-columns:1fr;gap:56px}
+}
+@media (max-width:374px){.cyc .r-act{font-size:11px;letter-spacing:.6px;padding-left:16px}}

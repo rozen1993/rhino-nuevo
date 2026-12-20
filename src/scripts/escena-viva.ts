@@ -3,8 +3,21 @@
    (visuales-claude/2026-11-25-prueba-cobertura-diseno-show). Capas: haces de luz que barren despacio, brillo que recorre
    la pantalla LED, focos que respiran, bokeh que flota, monitor que late, punto rojo de grabación y vapor (Catering).
    La foto queda debajo: con movimiento reducido no se crea nada. Se detiene fuera de pantalla y con la pestaña oculta.
-   Medidas en píxeles de la foto original. */
+   Medidas en píxeles de la foto original.
+   Cinemagraph de Catering (20-12-2026, con Codex: visuales-claude/2026-12-20-catering-portada/claudex3): burbujas que suben dentro
+   del espumante de cada copa (bubbles) y un reflejo que recorre la plata de la bandeja (glint). */
 
+type Point = [number, number];
+interface Glass {
+  // Líquido en sentido horario desde arriba a la izquierda. Las dos bases son horizontales.
+  zone: [Point, Point, Point, Point];
+  count: number; countSmall: number; r: number; rise: number; spread: number;
+}
+interface Glint {
+  // Perfil de izquierda a derecha: x, altura del filo y límite inferior de la plata.
+  edge: [number, number, number][];
+  band: number; period: number; duration: number; alpha: number;
+}
 export interface EscenaConfig {
   w: number; h: number; pos: [number, number]; posMobile?: [number, number];
   lights?: { x: number; y: number; r: number }[];
@@ -28,7 +41,12 @@ export interface EscenaConfig {
   confetti?: { region: [number, number, number, number]; count: number; countSmall: number; hues?: string[] };
   // shapes = formas de motion graphics (círculo, cuadrado redondeado, triángulo, anillo) que flotan, giran y laten (Animación, 27-11-2026).
   shapes?: { region: [number, number, number, number]; count: number; countSmall: number; hues?: string[] };
+  // Champán: radio máximo, velocidad en px/s y semiancho del hilo en la superficie.
+  bubbles?: Glass[];
+  // Reflejo sobre metal: semiancho en px, periodo y duración en segundos.
+  glint?: Glint;
 }
+interface Bubble { phase: number; speed: number; lane: number; size: number; seed: number }
 interface Shape { x: number; y: number; vx: number; vy: number; rot: number; vr: number; s: number; kind: number; hue: string; ph: number; a: number }
 interface Bit { x: number; y: number; vx: number; vy: number; rot: number; vr: number; w: number; h: number; hue: string; flip: number }
 interface Dot { x: number; y: number; r: number; vx: number; vy: number; life: number; span: number; hue: string; a: number }
@@ -43,11 +61,16 @@ export class EscenaViva {
   private led?: HTMLSpanElement; private rec?: HTMLSpanElement; private monitor?: HTMLSpanElement;
   private lights: (HTMLSpanElement & { seed: number })[] = []; private bokeh: Dot[] = []; private bits: Bit[] = []; private shapes: Shape[] = []; private puffs: Puff[] = []; private spawn: number[] = [];
   private raf = 0; private prev = 0; private visible = false; private t0 = performance.now();
+  private glasses: { glass: Glass; mask: Path2D; bubbles: Bubble[] }[] = [];
+  private silver?: { rim: Path2D; mask: Path2D };
+  private small?: boolean; private elapsed = 0;
   paused = false;
   private io?: IntersectionObserver; private ro?: ResizeObserver; private onVis = () => this.sync();
+  private motion = matchMedia('(prefers-reduced-motion: reduce)');
+  private onMotion = () => { if (this.motion.matches) this.destroy(); };
 
   constructor(private root: HTMLElement, private cfg: EscenaConfig) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.motion.matches) return;
     this.build();
   }
   get running() { return !!this.box; }
@@ -73,12 +96,18 @@ export class EscenaViva {
     this.bokeh = c.bokeh ? Array.from({ length: small ? c.bokeh.countSmall : c.bokeh.count }, () => this.dot(true)) : [];
     this.shapes = c.shapes ? Array.from({ length: small ? c.shapes.countSmall : c.shapes.count }, (_, i) => this.shape(i)) : [];
     this.bits = c.confetti ? Array.from({ length: small ? c.confetti.countSmall : c.confetti.count }, () => this.bit(true)) : [];
+    if (c.glint && c.glint.edge.length > 1) {
+      const rim = new Path2D(), mask = new Path2D();
+      for (const [x, y] of c.glint.edge) { rim.lineTo(x, y); mask.lineTo(x, y - 1); }
+      for (const [x, , bottom] of [...c.glint.edge].reverse()) mask.lineTo(x, bottom);
+      mask.closePath(); this.silver = { rim, mask };
+    }
     this.root.append(box);
     this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.sync(); }); this.io.observe(this.root);
     document.addEventListener('visibilitychange', this.onVis);
     this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(this.root);
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) this.destroy(); });
-    this.layout(); requestAnimationFrame(() => this.root.classList.add('ev-live'));
+    this.motion.addEventListener('change', this.onMotion);
+    this.layout(); requestAnimationFrame(() => { if (this.box) this.root.classList.add('ev-live'); });
   }
   private shape(i: number): Shape {
     const f = this.cfg.shapes!, [x0, y0, x1, y1] = f.region, hues = f.hues ?? ['254,128,45', '254,8,64', '172,11,217', '255,255,255'];
@@ -101,6 +130,66 @@ export class EscenaViva {
       r: s.w * (.08 + Math.random() * .05) * k, life: initial ? Math.random() : 0, span: 4.2 + Math.random() * 2, seed: Math.random() * 9,
       amp: s.w * (.18 + Math.random() * .22), lobes: Array.from({ length: 3 }, () => [(Math.random() - .5) * 1.1, (Math.random() - .5) * .9, .55 + Math.random() * .5] as [number, number, number]) };
   }
+  private prepareBubbles(small: boolean) {
+    this.small = small;
+    this.glasses = this.cfg.bubbles!.map(glass => {
+      const mask = new Path2D();
+      for (const [x, y] of glass.zone) mask.lineTo(x, y);
+      mask.closePath();
+      const count = small ? glass.countSmall : glass.count;
+      const bubbles = Array.from({ length: count }, (_, j) => {
+        const size = .55 + .45 * Math.random();
+        return { size, phase: (j + Math.random()) / count, lane: Math.random() * 2 - 1,
+          seed: TAU * Math.random(), speed: glass.rise * (.48 + .64 * size + .15 * Math.random()) };
+      });
+      return { glass, mask, bubbles };
+    });
+  }
+  private drawBubbles(d: CanvasRenderingContext2D, t: number) {
+    for (const { glass, mask, bubbles } of this.glasses) {
+      const [tl, tr, br, bl] = glass.zone, h = br[1] - tl[1];
+      const base = (bl[0] + br[0]) / 2, top = (tl[0] + tr[0]) / 2;
+      d.save(); d.clip(mask);
+      for (const p of bubbles) {
+        const u = (p.phase + t * p.speed / h) % 1;
+        // Se ensanchan los hilos al subir. Cada burbuja se disuelve antes del menisco.
+        const y = br[1] - h * u, x = base + (top - base) * u
+          + p.lane * glass.spread * (.4 + .6 * u) + Math.sin(p.seed + 7 * u) * (1 + u);
+        // En el celular las copas salen pequeñas: burbujas más grandes, más opacas y con el borde ámbar más marcado (20-12-2026, pedido del dueño).
+        const r = glass.r * p.size * (.78 + .22 * u) * (this.small ? 2.2 : 1);
+        d.globalAlpha = Math.min(1, u * 8, (1 - u) * 11) * (this.small ? .9 + .1 * p.size : .7 + .3 * p.size);
+        // Dos reflejos descentrados conservan el contraste a escala de celular, sin degradados.
+        d.fillStyle = this.small ? '#8a4512d9' : '#9f541ba6'; d.beginPath(); d.arc(x + .1 * r, y + .26 * r, .87 * r, 0, TAU); d.fill();
+        d.fillStyle = '#fffefa'; d.beginPath(); d.arc(x - .11 * r, y - .18 * r, .76 * r, 0, TAU); d.fill();
+      }
+      d.restore();
+    }
+  }
+  private drawGlint(d: CanvasRenderingContext2D, t: number, g: Glint) {
+    const u = (t % g.period) / g.duration;
+    if (!this.silver || u >= 1) return;
+    const { mask, rim } = this.silver, x0 = g.edge[0][0], x1 = g.edge[g.edge.length - 1][0];
+    const x = x0 + (x1 - x0) * u, a = g.alpha * Math.sin(Math.PI * u) ** .8;
+    const light = d.createLinearGradient(x - g.band, 0, x + g.band, 0);
+    light.addColorStop(0, '#ffefc600'); light.addColorStop(.32, '#ffefc660');
+    light.addColorStop(.46, '#fffefad9'); light.addColorStop(.5, '#ffffff');
+    light.addColorStop(.57, '#fffefabf'); light.addColorStop(.74, '#ffefc63b');
+    light.addColorStop(1, '#ffefc600');
+    // La altura del reflejo sigue la plata visible hasta la punta de los dedos.
+    let i = 1;
+    while (i < g.edge.length - 1 && x > g.edge[i][0]) i++;
+    const left = g.edge[i - 1], right = g.edge[i];
+    const f = (x - left[0]) / (right[0] - left[0]);
+    const y = left[1] + f * (right[1] - left[1]), depth = left[2] + f * (right[2] - left[2]) - y;
+    d.save(); d.clip(mask);
+    d.save(); d.translate(x, y + depth * .24); d.scale(g.band * .49, depth * .76);
+    const glow = d.createRadialGradient(0, 0, 0, 0, 0, 1);
+    glow.addColorStop(0, '#fffefa'); glow.addColorStop(.35, '#fff6dbad'); glow.addColorStop(1, '#ffdf9800');
+    d.fillStyle = glow; d.globalAlpha = a * .82; d.fillRect(-1, -1, 2, 2); d.restore();
+    d.strokeStyle = light; d.lineJoin = 'round';
+    d.globalAlpha = a * .5; d.lineWidth = 7; d.stroke(rim);
+    d.globalAlpha = a; d.lineWidth = 2.4; d.stroke(rim); d.restore();
+  }
   // La caja reproduce object-fit: cover con la misma posición que la foto fija.
   private layout() {
     if (!this.box) return;
@@ -111,6 +200,7 @@ export class EscenaViva {
     Object.assign(this.box.style, { width: bw + 'px', height: bh + 'px', left: (W - bw) * pos[0] + 'px', top: (H - bh) * pos[1] + 'px' });
     const cw = Math.min(Math.round(bw * Math.min(devicePixelRatio || 1, 2)), 2000);
     if (this.cv.width !== cw) { this.cv.width = cw; this.cv.height = Math.round(cw * c.h / c.w); }
+    if (c.bubbles?.length && this.small !== (W < 700)) this.prepareBubbles(W < 700);
     if (!this.raf) this.frame(performance.now());
   }
   private frame(now: number) {
@@ -172,6 +262,13 @@ export class EscenaViva {
       d.fillStyle = g; d.beginPath(); d.arc(x, y, r, 0, TAU); d.fill();
     });
     d.globalCompositeOperation = 'source-over';
+    if (this.glasses.length || this.silver) {
+      if (this.raf) this.elapsed += dt;
+      d.save(); d.scale(k, this.cv.height / c.h);
+      if (this.glasses.length) this.drawBubbles(d, this.elapsed);
+      if (c.glint) this.drawGlint(d, this.elapsed, c.glint);
+      d.restore();
+    }
     // Confeti: papelitos que caen girando (el giro en Y se simula achatando la altura).
     if (c.confetti) {
       const [, , , y1] = c.confetti.region;
@@ -234,6 +331,7 @@ export class EscenaViva {
   destroy() {
     cancelAnimationFrame(this.raf); this.raf = 0;
     this.io?.disconnect(); this.ro?.disconnect(); document.removeEventListener('visibilitychange', this.onVis);
+    this.motion.removeEventListener('change', this.onMotion);
     this.box?.remove(); this.box = undefined; this.root.classList.remove('ev-live');
     this.root.dispatchEvent(new CustomEvent('escena:stop'));
   }

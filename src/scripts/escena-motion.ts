@@ -9,7 +9,16 @@ if (hero?.dataset.escena) {
   const cfg = JSON.parse(hero.dataset.escena) as EscenaConfig;
   // Arranque tranquilo (26-11-2026): la escena se prepara cuando la página ya cargó y el visitante no se está
   // desplazando, para no trabar el primer scroll (mientras, se ve la foto fija, idéntica).
-  arranqueTranquilo(hero, () => {
+  // Cinemagraph liviano (solo burbujas y reflejo, Catering, 20-12-2026): arranca en cuanto la foto está lista, sin esperar
+  // ~1 s de calma; el dueño notaba que la portada «esperaba» al llegar desde Inicio.
+  const liviano = !!(cfg.bubbles?.length || cfg.glint) && !cfg.steam?.length && !cfg.beams?.length && !cfg.bokeh?.count && !cfg.confetti && !cfg.shapes;
+  const arrancar = (start: () => void) => {
+    if (!liviano) return arranqueTranquilo(hero, start);
+    if (reduce) return;
+    const still = hero.querySelector<HTMLImageElement>('.xh-still');
+    (still?.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(start));
+  };
+  arrancar(() => {
     const scene = new EscenaViva(hero, cfg);
     // Pausa solo visible al llegar con el teclado (convención del sitio)
     const pause = hero.parentElement?.querySelector<HTMLButtonElement>('.xh-pause');

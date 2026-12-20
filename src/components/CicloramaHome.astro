@@ -1,0 +1,141 @@
+---
+// Inicio «Ciclorama de perla» (19-12-2026, elegida por el dueño en la ronda 27: visuales-claude/2026-12-18-home-r27, visual 1).
+// Sustituye, debajo de la portada, a Presentation, BrochureCorte, ServicePanels, Directory y Projects. Respaldo en la rama
+// respaldo/2026-12-19-antes-ciclorama-revelados. La portada y el pie no cambian; solo la ola de la portada toma el color perla.
+// Entradas al hacer scroll (19-12-2026, laboratorio visuales-claude/2026-12-19-revelados-scroll, el dueño: «me gustan»):
+//   luz      · Encendido de set: las franjas de servicio pasan de veladas a encendidas con su gel de color.
+//   lineas   · Títulos por líneas: la raya crece y el título sube línea por línea.
+//   encuadre · Apertura de encuadre: la foto de cada proyecto se abre desde el centro.
+//   lente    · Enfoque de lente: subtítulo, párrafos y firma de la presentación pasan de desenfocados a nítidos.
+//   onda     · Onda con barrido de luz: logos en onda con un brillo, píldoras y subrayados desde su origen.
+// Todo ocurre una vez. Con «reducir movimiento» o sin JavaScript se ve completo y quieto (scripts/ciclorama.ts).
+import '../styles/ciclorama.css';
+import home from '../data/home.json';
+import cases from '../data/cases.json';
+import Icon from './Icon.astro';
+import PageLink from './PageLink.astro';
+import { dims, srcsetOf } from '../lib/dims.mjs';
+import { mediaBase } from '../lib/media-version.mjs';
+
+const [pres, serv, dir, proy] = home.sections;
+const img = (name: string) => ({ src: `/media/${name}-1536.webp`, srcset: srcsetOf([`/media/${name}-768.webp`, `/media/${name}-1536.webp`]), ...dims(`/media/${name}-1536.webp`) });
+
+// Franjas de servicio: mismo texto que ServicePanels (ficha F6 de la home) y su pista para la consulta.
+const FRANJAS = [
+  { id: 'P05', name: 'Cobertura de eventos', foto: 'r27-cyc-cobertura', lado: 'izq', gel: '#ff9a4d', clase: 'cobertura' },
+  { id: 'P06', name: 'Streaming y podcast', foto: 'r27-cyc-podcast', lado: 'der', gel: '#b44fe0', clase: 'streaming' },
+  { id: 'P07', name: 'Catering corporativo', foto: 'r27-cyc-catering', lado: 'izq', gel: '#ff4f86', clase: 'catering' }
+];
+const PIDE: Record<string, string> = { P05: 'Cuéntanos el tipo de evento, la fecha, el lugar y qué material necesitas.', P06: 'Indica dónde quieres emitir o publicar, el lugar y la duración aproximada.', P07: 'Comparte la fecha, el lugar y el número aproximado de asistentes.' };
+const que = (i: number) => { const t = serv.items[i].split(': ').slice(1).join(': '); return t[0].toUpperCase() + t.slice(1); };
+
+const ALT: Record<string, string> = { redinter: 'Ingeniera de Redinter con casco y chaleco frente a una subestación eléctrica', bloom: 'Tres asistentes de Bloom of Colors cubiertos de polvo de colores', adidas: 'Colaborador de una tienda Adidas de brazos cruzados', tasting: 'Expositor de Premium Tasting Lima hablando con micrófono', kusiwarma: 'Niños del proyecto Kusi Warma riendo mientras comen una ensalada junto a una madre y una nutricionista de ADRA', perspectivas: 'Escenario de Perspectivas 2025 con una pantalla curva y un panel en curso ante el público' };
+const foto = (id: string) => `/media/${mediaBase(id)}-1280.webp`;
+
+const MARCAS: [string, string][] = [['redinter-v3', 'Redinter'], ['elcomercio-v3', 'El Comercio'], ['bembos-v3', 'Bembos'], ['mapfre-v5', 'MAPFRE'], ['popeyes-v3', 'Popeyes'], ['dunkin-v3', 'Dunkin’'], ['esan-v3', 'Universidad ESAN'], ['rimac-v2', 'Rimac Seguros'], ['papajohns-v3', 'Papa John’s'], ['mincetur-v2', 'Mincetur']];
+// peso óptico parecido: el ancho depende de la proporción de cada logo
+const marca = (k: string) => { const d = dims(`/media/marcas/${k}.png`); return { ...d, w: Math.min(1, Math.max(.46, Math.sqrt(d.width / d.height / 5.6))).toFixed(2) }; };
+
+// 13-12-2026: «Sonido y proyectores» ocupa el lugar de «Estudio fotográfico» (en pausa). Mismo orden que Directory.astro.
+const OTROS: [string, string][] = [['P08', 'Organización de eventos'], ['P05', 'Cobertura de eventos'], ['P06', 'Streaming y podcast'], ['P16', 'Sonido y proyectores'], ['P21', 'Fotografía publicitaria'], ['P07', 'Catering corporativo'], ['P12', 'Spots publicitarios'], ['P03', 'Producción audiovisual'], ['P04', 'Video corporativo']];
+const set = img('r27-set-ciclorama');
+---
+<div class="cyc">
+<div class="p-cyc">
+  <section id="presentacion" class="p-set" aria-labelledby="t-pres">
+    <div class="p-esc" data-in>
+      <img class="p-foto" {...set} sizes="(max-width: 820px) 100vw, 70vw" loading="lazy" decoding="async"
+        alt="Set de grabación sobre un fondo infinito de estudio: una silla, una cámara de cine, un foco Fresnel y un softbox"/>
+      <img data-luz class="p-luz" {...set} sizes="(max-width: 820px) 100vw, 70vw" loading="lazy" decoding="async" alt=""/>
+      <i class="p-gel p-g1" aria-hidden="true"></i><i class="p-gel p-g2" aria-hidden="true"></i><i class="p-gel p-g3" aria-hidden="true"></i>
+      <i class="p-haz" aria-hidden="true"></i><i class="p-fresnel" aria-hidden="true"></i>
+      <canvas class="p-polvo" aria-hidden="true"></canvas><i class="p-pen" aria-hidden="true"></i>
+    </div>
+    <div class="x-w p-set-w"><div class="p-pres x-t">
+      <div class="rv-tit" data-rev="lineas"><div class="r-tick" aria-hidden="true"></div><h2 class="x-h2" id="t-pres" data-lineas>Producción audiovisual</h2></div>
+      <div class="rv-lente" data-rev="lente" style="--d:.45s">
+        <p class="x-sub" style="--i:0">{pres.title}</p>
+        {pres.paragraphs.map((p, i) => <p style={`--i:${i + 1}`}>{p}</p>)}
+        <img class="x-firma" style={`--i:${pres.paragraphs.length + 1}`} src="/media/firma-rhino-466.webp" {...dims('/media/firma-rhino-466.webp')} loading="lazy" decoding="async" alt="" aria-hidden="true"/>
+        <p class="r-ilus" style={`--i:${pres.paragraphs.length + 2}`}>Imágenes ilustrativas del set.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="servicios" class="p-serv" aria-labelledby="t-serv">
+    <div class="x-w r-head p-head">
+      <div class="rv-tit" data-rev="lineas"><div class="r-tick" aria-hidden="true"></div><h2 class="x-h2" id="t-serv" data-lineas>Servicios para tu proyecto</h2></div>
+      <div class="x-intro"><p><strong>{serv.title}</strong></p>{serv.paragraphs.map(p => <p>{p}</p>)}</div>
+    </div>
+    {FRANJAS.map((f, i) => {
+      const [a, z] = [f.name.slice(0, f.name.lastIndexOf(' ')), f.name.slice(f.name.lastIndexOf(' ') + 1)];
+      const im = img(f.foto);
+      return <article class={`p-fr p-${f.lado} p-${f.clase}`} data-rev="luz" style={`--gel:${f.gel}`}>
+        <div class="p-fr-im">
+          <img {...im} sizes="(max-width: 820px) 100vw, 72vw" loading="lazy" decoding="async" alt=""/>
+          <i class="rv-velo" aria-hidden="true"></i><i class="p-gel" aria-hidden="true"></i><i class="rv-chispa" aria-hidden="true"></i>
+        </div>
+        <div class="x-w p-fr-w"><div class="p-fr-t x-t">
+          <h3><PageLink pageId={f.id} label={f.name}>{a + ' '}<span class="x-nw">{z}<Icon size={20}/></span></PageLink></h3>
+          <p>{que(i)}</p>
+          <p class="x-pide">{PIDE[f.id]}</p>
+        </div></div>
+      </article>;
+    })}
+  </section>
+</div>
+
+<section id="proyectos" class="p-proy" aria-labelledby="t-proy"><div class="x-w">
+  <div class="r-head">
+    <div class="rv-tit" data-rev="lineas"><div class="r-tick" aria-hidden="true"></div><h2 class="x-h2" id="t-proy" data-lineas>{proy.title}</h2></div>
+    {proy.paragraphs.map(p => <p class="x-intro">{p}</p>)}
+  </div>
+  <div class="r-gal">
+    {cases.map((c, i) => (
+      <article class="r-p" data-rev="encuadre" style={`--i:${i % 2}`}>
+        <span class="x-m"><img src={foto(c.id)} {...dims(foto(c.id))} loading="lazy" decoding="async" alt={ALT[c.id] ?? 'Fotograma de ' + c.title}/>
+          <video muted loop playsinline preload="none" data-v={`/media/clip-${c.id}`} aria-hidden="true" tabindex="-1"></video></span>
+        <div class="x-t">
+          <h3>{c.title}</h3>
+          <p>{c.context}</p>
+          <a class="x-ver" href={'https://www.youtube.com/watch?v=' + c.video} target="_blank" rel="noopener noreferrer" data-video={c.id}
+            aria-label={'Ver video de ' + c.title}>Ver video <Icon size={20}/></a>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="p-nos" data-rev="onda"><PageLink pageId="P32" label="Nosotros" class="x-ver">Conoce Rhino Audiovisuales <Icon size={20}/></PageLink></div>
+</div></section>
+
+<section class="p-mar" aria-label="Marcas con las que trabajamos"><div class="x-w">
+  <ul class="x-marcas" data-rev="onda">
+    {MARCAS.map(([k, n], i) => { const m = marca(k); return <li style={`--i:${i}`}><img src={`/media/marcas/${k}.png`} alt={n} width={m.width} height={m.height} loading="lazy" decoding="async" style={`--w:${m.w}`}/></li>; })}
+  </ul>
+</div></section>
+
+<section id="servicios-extras" class="p-ext" aria-labelledby="t-dir"><div class="x-w p-ext-w">
+  <div class="x-t">
+    <div class="rv-tit" data-rev="lineas"><div class="r-tick" aria-hidden="true"></div><h2 class="x-h2" id="t-dir" data-lineas>{dir.title}</h2></div>
+    {dir.paragraphs.map(p => <p class="x-intro">{p}</p>)}
+    <ul class="r-nodos" data-rev="onda">
+      {OTROS.map(([id, n], i) => <li style={`--i:${i}`}><PageLink pageId={id} label={n}><span>{n}</span><Icon size={20}/></PageLink></li>)}
+    </ul>
+    <div class="p-todo"><PageLink pageId="P02" label="Todos los servicios" class="r-act r-borde"><span>Ver todos los servicios</span><span class="r-act-f"><Icon size={18}/></span></PageLink></div>
+  </div>
+  <div class="r-bro">
+    <div class="r-pags" data-in aria-hidden="true">
+      <img class="r-b1" src="/media/brochure-p1-960.webp" {...dims('/media/brochure-p1-960.webp')} loading="lazy" decoding="async" alt=""/>
+      <img class="r-b2" src="/media/brochure-produccion-v2-960.webp" {...dims('/media/brochure-produccion-v2-960.webp')} loading="lazy" decoding="async" alt=""/>
+    </div>
+    <div class="x-t">
+      <p class="x-k">Brochure</p>
+      <h2 class="x-h3" id="brochure-title">Hacemos que tu marca destaque en un mundo digital</h2>
+      <p>Producción audiovisual, cobertura de eventos, streaming, catering y desarrollo web, en 20 páginas.</p>
+      <a class="r-act r-osc" href="/Brochure.pdf"><span>Descargar el brochure · PDF 5,4 MB</span><span class="r-act-f"><Icon name="down" size={18}/></span></a>
+    </div>
+  </div>
+</div></section>
+<slot/>
+<button type="button" class="x-pausa" aria-pressed="false">Pausar animaciones</button>
+</div>
+<script src="../scripts/ciclorama.ts"></script>
